@@ -4,6 +4,7 @@ import datetime, os, json, ctypes, unicodedata, webbrowser
 import db, tax_engine, analytics, sync, utils
 import config, tabs_extra, debt_manager
 from core.validation import ClientValidationError, InvoiceValidationError, validate_invoice_payload
+from core.financial_insights import calculate_financial_metrics_from_totals
 from demo.simulator import seed_agri_demo
 from demo.log_rotator import DemoLogRotator
 from vas_mapper import auto_vas_lines, VAS_RULES
@@ -759,15 +760,15 @@ class App(tk.Tk):
                                            bg="#D32F2F", fg="white", font=("Segoe UI", 9, "bold"), padx=8, pady=3, cursor="hand2")
             c.create_window(h["x"] + h["width"] - 230, h["y"] + h["height"] - 28, window=self.home_demo_btn, anchor="center")
 
-        df = db.get_flat_df(self.db)
-        rev = df[df['account'].astype(str).str.startswith('511') & (df['credit'] > 0)]['credit'].sum() if not df.empty else 0
-        exp = df[df['account'].astype(str).str.startswith('64') & (df['debit'] > 0)]['debit'].sum() if not df.empty else 0
-        profit = rev - exp
+        financial_metrics = calculate_financial_metrics_from_totals(db.get_dashboard_totals(self.db))
+        rev = financial_metrics["revenue"]
+        exp = financial_metrics["expenses"]
+        profit = financial_metrics["profit_before_tax"]
         
         metrics = [
             (self.lbl.get("total_rev", "TỔNG DOANH THU"), f"{rev:,.0f}", "#1B5E20", "#E8F5E9", "💰"),
             (self.lbl.get("total_exp", "TỔNG CHI PHÍ"),   f"{exp:,.0f}", "#B71C1C", "#FFEBEE", "💸"),
-            (self.lbl.get("total_profit", "LỢI NHUẬN RÒNG"), f"{profit:,.0f}", "#0D47A1", "#E3F2FD", "📈")
+            (self.lbl.get("profit_before_tax", "LỢI NHUẬN TRƯỚC THUẾ"), f"{profit:,.0f}", "#0D47A1", "#E3F2FD", "📈")
         ]
         
         for card, (t, v, col, bg, ico) in zip(lay["metric_cards"], metrics):
@@ -828,16 +829,16 @@ class App(tk.Tk):
         self.home_dynamic_ids.extend([rect_rem, t_rem])
         
         reminders = []
-        if df.empty: reminders.append("• Bạn chưa nhập dữ liệu nào. Hãy bắt đầu bằng cách 'Lập chứng từ'!")
-        if rev == 0 and not df.empty: reminders.append("• Doanh thu đang bằng 0. Đừng quên ghi nhận các hóa đơn bán hàng!")
+        if not financial_metrics["has_data"]: reminders.append("• Bạn chưa nhập dữ liệu nào. Hãy bắt đầu bằng cách 'Lập chứng từ'!")
+        if rev == 0 and financial_metrics["has_data"]: reminders.append("• Doanh thu đang bằng 0. Đừng quên ghi nhận các hóa đơn bán hàng!")
         if exp > 0 and profit < 0: reminders.append("• Cảnh báo: Chi phí đang cao hơn doanh thu. Hãy kiểm tra lại dòng tiền!")
         
         # Low stock check
-        inv_df = db.get_inventory(self.db)
-        if not inv_df.empty:
-            low_items = inv_df[(inv_df['qty'] <= inv_df['min_qty']) & (inv_df['min_qty'] > 0)]
-            if not low_items.empty:
-                reminders.append(f"• Cảnh báo: Có {len(low_items)} mặt hàng sắp hết kho. Kiểm tra Danh mục > Kho hàng!")
+        low_stock_count = self.db.execute(
+            "SELECT COUNT(*) FROM inventory WHERE min_qty > 0 AND qty <= min_qty"
+        ).fetchone()[0]
+        if low_stock_count:
+            reminders.append(f"• Cảnh báo: Có {low_stock_count} mặt hàng sắp hết kho. Kiểm tra Danh mục > Kho hàng!")
 
         try:
             forecast = build_cash_forecast(self.db, horizon_days=14)
@@ -2881,8 +2882,20 @@ class App(tk.Tk):
         t2 = ttk.Frame(sub); tabs_extra.build_legal_docs_tab(self, sub, self.lbl)
         t3 = ttk.Frame(sub); tabs_extra.build_manual_tab(self, sub, self.lbl)
         t4 = ttk.Frame(sub); tabs_extra.build_ai_tab(self, sub, self.lbl)
-        
-        self._bind_sub_tips(sub, {0:"Tính toán thuế & Lương", 1:"Văn bản pháp luật & Biểu mẫu 2026", 2:"Trợ giúp theo nghiệp vụ", 3:"Trợ lý AI (Offline)"})
+        t5 = ttk.Frame(sub); sub.add(t5, text="Gán nhãn ảnh")
+        tk.Label(
+            t5,
+            text="Gán nhãn ảnh theo lô, trích ảnh từ Word/Excel, dùng gợi ý đối tượng/OCR local và xuất cho YOLO, CVAT, Label Studio, Word hoặc Excel.",
+            wraplength=760,
+            justify="left",
+        ).pack(anchor="w", padx=18, pady=(20, 10))
+        ttk.Button(
+            t5,
+            text="Mở công cụ gán nhãn ảnh",
+            command=lambda: tabs_extra.open_image_annotation_window(self),
+        ).pack(anchor="w", padx=18, pady=6)
+
+        self._bind_sub_tips(sub, {0:"Tính toán thuế & Lương", 1:"Văn bản pháp luật & Biểu mẫu 2026", 2:"Trợ giúp theo nghiệp vụ", 3:"Trợ lý AI (Offline)", 4:"AI gợi ý hộp cho ảnh và công cụ chỉnh sửa thủ công"})
 
     def _open_help(self):
         """Show page-specific help while keeping the full manual available."""

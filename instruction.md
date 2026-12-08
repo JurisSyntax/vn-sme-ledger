@@ -26,7 +26,7 @@ Do not assume one UI path proves the other works. Use the matching widget checks
 Run these commands from:
 
 ```powershell
-C:\Users\AMD\.gemini\antigravity\scratch\vn-sme-ledger
+C:\Users\AMD\vn-sme-ledger
 ```
 
 Use the project venv:
@@ -986,6 +986,30 @@ quality claim. The intended autonomous loop is reproduce, capture the failing
 assertion/trace, identify the smallest relevant defect, patch, rerun the focused
 test, then rerun `daily_qa.py`; make at most three repair attempts before
 stopping with evidence and a concise blocker report.
+
+## Beta v9 Desktop Release Rules
+
+- `Beta v9` is the visible label shared by the PyQt6 release and Stable Tk
+  compatibility app. Keep `VN_SME_Ledger_PyQt6.exe` and
+  `VN_SME_Ledger_Stable.exe` as the artifact names.
+- Never recursively delete `dist` during packaging. It can contain the user's
+  ledger database, exports, manifests, and settings. PyInstaller may replace
+  only the named executable outputs; verify `dist\data` remains untouched.
+- Preserve source modules, backups, databases, fonts, legal files, and the
+  project `.venv`. Remove only identified generated caches after confirming
+  their resolved paths and that they contain no source or user files.
+- Prioritize linked daily workflows: set up business and counterparties, enter
+  sales/purchases and receipts/payments once, follow inventory and receivable /
+  payable balances, then inspect and export reports. Do not copy competitor
+  branding, screens, protected wording, or source code.
+- Reusable AI skills are local plain-text instructions. A user must select a
+  skill for a request; a chat-derived draft must be reviewed and explicitly
+  saved. Skills never execute code, post entries, submit forms, or bypass the
+  existing online opt-in and human approval rules.
+- Before replacing either executable, run the full regression suite, both
+  startup checks, the backend posting check, and isolated EXE smoke tests.
+  Report the readiness advisory honestly; a successful build is not legal or
+  accounting certification.
 
 ## 2026-09-29 Function-Reachability QA Follow-up
 

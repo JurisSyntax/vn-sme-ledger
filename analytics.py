@@ -1,6 +1,7 @@
 import db, tax_engine, market_data
 import os, subprocess, tkinter as tk
 from tkinter import ttk
+from core.linear_trend import forecast_linear_trend
 
 def run_dashboard(conn):
     import pandas as pd
@@ -224,16 +225,12 @@ def build_analytics_tab(app, tab, conn, settings, lbl):
                 
                 if len(daily) > 2:
                     try:
-                        from scipy import stats
-                        import numpy as np
-                        x_num = np.arange(len(daily))
-                        slope, intercept, r_value, p_value, std_err = stats.linregress(x_num, daily['running_balance'])
                         last_date = daily['date'].max()
                         future_dates = [last_date + pd.Timedelta(days=i) for i in range(1, 16)]
-                        future_x = np.arange(len(daily), len(daily) + 15)
-                        forecast_vals = slope * future_x + intercept
+                        forecast_vals = forecast_linear_trend(daily['running_balance'].to_numpy(), 15)
                         ax3.plot(future_dates, forecast_vals, label='Dự báo (15 ngày)', color='#FF9800', linestyle='--')
-                    except: pass
+                    except (TypeError, ValueError):
+                        pass
                 
                 ax3.set_title("Dự báo Dòng tiền (Cash Flow Forecast)", fontsize=10, fontweight='bold', color='#1565C0')
                 ax3.legend(fontsize=7)

@@ -1,7 +1,8 @@
 # VN SME Ledger Android Port Plan
 
-**Status:** architecture proposal; no Android application has been scaffolded yet.
+**Status:** native Android scaffold and first offline cash-voucher workflow added; build/device verification is pending.
 **Prepared:** 2026-10-07
+**Progress:** Phase 1 contract/golden vectors are in place. Phase 2 started on 2026-10-18 with a Kotlin/Compose/Room project, exact-money parity tests, adaptive navigation, and atomic local receipt/payment posting. This is not a release build or accounting feature-parity claim.
 
 ## Recommendation
 
@@ -36,9 +37,9 @@ Keep the Android client offline-first and compatible with the desktop accounting
 
 ## Delivery Phases
 
-1. **Domain contract:** inventory the Python accounting functions and SQLite schema; document rounding, sign conventions, tax assumptions, period rules, and source IDs. Create input/output fixtures for representative and boundary cases.
-2. **Android foundation:** Gradle/Kotlin project, CI, app signing, Compose navigation, Room entities/DAOs, migration tests, app-private storage, localization, and accessibility baseline.
-3. **Core workflows:** company profile, counterparties, items, vouchers, posting/rollback, cash, inventory, and receivables/payables. Prove parity against Python golden fixtures before adding screens.
+1. **Domain contract:** inventory the Python accounting functions and SQLite schema; document rounding, sign conventions, tax assumptions, period rules, and source IDs. Create input/output fixtures for representative and boundary cases. Initial journal, FIFO, and payroll vectors are in [`docs/android/domain-contract-v1.md`](docs/android/domain-contract-v1.md) and `tests/fixtures/android_domain_contract_v1.json`. The selected currency-aware contract is in [`docs/android/accounting-precision-decision.md`](docs/android/accounting-precision-decision.md), `docs/android/currency-contract-v1.schema.json`, and `core/money_contract.py`. Date/timestamp envelope semantics, stable cross-platform IDs, verified legal-rate policies, payroll legal verification, and location-aware FIFO remain open before those respective domains are ported.
+2. **Android foundation:** started in `android/` with Gradle/Kotlin, Compose, Room v1 schema, app-private storage, Vietnamese-first adaptive navigation, and domain unit tests. Still required: generate/check in the verified Gradle Wrapper, compile and run on API 29+ devices, add Room migration/instrumentation tests, complete accessibility review, and establish CI/signing. The current environment has no JDK, Gradle, or Android SDK, so no Android build has been verified.
+3. **Core workflows:** the first slice supports local VND cash receipt/payment vouchers only, posted as two exactly balanced journal lines in one Room transaction. It does not create invoices or calculate tax. Next: company profile, chart-of-accounts source, counterparties, items, voucher corrections/reversal, bank movement, inventory, and receivables/payables. Prove parity against Python golden fixtures before each screen/domain is promoted.
 4. **Workforce and reporting:** daily attendance with overtime approval, payroll/tax calculation, dashboards/charts, and export/print flows. Mark any unsupported desktop behavior explicitly rather than silently approximating it.
 5. **Optional online services:** legal-source refresh, exchange rates, then AI assistance, each as isolated consent-gated adapters with offline tests and request previews. Keep synchronization out of the first release unless a conflict-resolution contract is approved.
 6. **Beta and release:** device-matrix QA, security/privacy review, Play policy checks, signed Android App Bundle, staged rollout, crash/performance monitoring only with consent, and tested rollback/migration plan.

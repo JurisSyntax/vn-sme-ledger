@@ -781,6 +781,22 @@ def get_dashboard_totals(conn):
     return totals
 
 
+def get_recent_journal_entries(conn, limit=4):
+    """Return recent posted entries for the home dashboard without DataFrames."""
+    limit = max(1, min(20, int(limit)))
+    cursor = conn.execute("""
+        SELECT e.id, e.date, e.ref, e.note, e.type,
+               COALESCE(SUM(l.debit), 0) AS amount
+        FROM journal_entries e
+        LEFT JOIN journal_lines l ON l.entry_id = e.id
+        GROUP BY e.id
+        ORDER BY e.date DESC, e.created_at DESC, e.id DESC
+        LIMIT ?
+    """, (limit,))
+    names = [column[0] for column in cursor.description]
+    return [dict(zip(names, row)) for row in cursor.fetchall()]
+
+
 def get_dashboard_revenue_summary(conn, limit=6):
     """Return recent monthly chart values as plain records, without Pandas."""
     limit = max(1, min(120, int(limit)))

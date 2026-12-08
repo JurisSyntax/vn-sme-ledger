@@ -5,6 +5,7 @@ Hỗ trợ 2 loại hóa đơn:
   - Hóa đơn bán hàng (02BH): Hộ kinh doanh / phương pháp trực tiếp
 """
 from fpdf import FPDF
+from fpdf.enums import XPos, YPos
 import datetime, os, tempfile
 import requests
 import utils
@@ -32,7 +33,7 @@ def _embed_vietqr(pdf, FONT, W, settings, amount, inv_id):
         # Place QR on the right side, next to signatures
         pdf.ln(3)
         pdf.set_font(FONT, "B", 8)
-        pdf.cell(W, 4, "THANH TOÁN QUA VIETQR / SCAN TO PAY:", ln=True, align="C")
+        pdf.cell(W, 4, "THANH TOÁN QUA VIETQR / SCAN TO PAY:", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
         x_pos = (210 - 45) / 2  # Center a 45mm QR on A4
         pdf.image(tmp.name, x=x_pos, y=pdf.get_y(), w=45, h=45)
         pdf.ln(48)
@@ -44,9 +45,9 @@ def _setup_pdf():
     pdf = FPDF(orientation="P", unit="mm", format="A4")
     pdf.add_page()
     try:
-        pdf.add_font("Unicode", "", "C:/Windows/Fonts/arial.ttf", uni=True)
-        pdf.add_font("Unicode", "B", "C:/Windows/Fonts/arialbd.ttf", uni=True)
-        pdf.add_font("Unicode", "I", "C:/Windows/Fonts/ariali.ttf", uni=True)
+        pdf.add_font("Unicode", "", "C:/Windows/Fonts/arial.ttf")
+        pdf.add_font("Unicode", "B", "C:/Windows/Fonts/arialbd.ttf")
+        pdf.add_font("Unicode", "I", "C:/Windows/Fonts/ariali.ttf")
         FONT = "Unicode"
     except:
         FONT = "Helvetica"
@@ -82,39 +83,39 @@ def gen_pdf_gtgt(
     # ── RED HEADER (Government stamp style) ───────────────
     pdf.set_font(FONT, "B", 9)
     pdf.set_text_color(200, 0, 0)
-    pdf.cell(W, 5, "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", ln=True, align="C")
-    pdf.cell(W, 5, "Độc lập - Tự do - Hạnh phúc", ln=True, align="C")
+    pdf.cell(W, 5, "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
+    pdf.cell(W, 5, "Độc lập - Tự do - Hạnh phúc", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_text_color(0, 0, 0)
     pdf.ln(2)
 
     # Invoice title
     pdf.set_font(FONT, "B", 14)
-    pdf.cell(W, 8, "HÓA ĐƠN GIÁ TRỊ GIA TĂNG", ln=True, align="C")
+    pdf.cell(W, 8, "HÓA ĐƠN GIÁ TRỊ GIA TĂNG", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_font(FONT, "", 9)
-    pdf.cell(W, 5, f"(VAT INVOICE)  |  Ký hiệu: {series}  |  Số (No.): {inv_id}  |  Ngày (Date): {date}", ln=True, align="C")
+    pdf.cell(W, 5, f"(VAT INVOICE)  |  Ký hiệu: {series}  |  Số (No.): {inv_id}  |  Ngày (Date): {date}", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_font(FONT, "I", 8)
     pdf.set_text_color(150, 150, 150)
-    pdf.cell(W, 4, "Nghị định 123/2020/NĐ-CP — Thông tư 78/2021/TT-BTC", ln=True, align="C")
+    pdf.cell(W, 4, "Nghị định 123/2020/NĐ-CP — Thông tư 78/2021/TT-BTC", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_text_color(0, 0, 0)
     pdf.ln(3)
 
     # ── SELLER INFO ────────────────────────────────────────
     pdf.set_font(FONT, "B", 10)
-    pdf.cell(W, 6, "THÔNG TIN NGƯỜI BÁN (SELLER)", ln=True)
+    pdf.cell(W, 6, "THÔNG TIN NGƯỜI BÁN (SELLER)", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.set_font(FONT, "", 9)
-    pdf.cell(W, 5, f"Đơn vị bán hàng (Seller): {seller_name}", ln=True)
-    pdf.cell(W, 5, f"Địa chỉ (Address): {seller_address}", ln=True)
-    pdf.cell(W, 5, f"Mã số thuế (Tax Code): {seller_tax}", ln=True)
-    pdf.cell(W, 5, f"Ngân hàng (Bank): {seller_bank}  |  Số TK (Acc): {seller_bank_acc}", ln=True)
+    pdf.cell(W, 5, f"Đơn vị bán hàng (Seller): {seller_name}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(W, 5, f"Địa chỉ (Address): {seller_address}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(W, 5, f"Mã số thuế (Tax Code): {seller_tax}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(W, 5, f"Ngân hàng (Bank): {seller_bank}  |  Số TK (Acc): {seller_bank_acc}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.ln(2)
 
     # ── BUYER INFO ─────────────────────────────────────────
     pdf.set_font(FONT, "B", 10)
-    pdf.cell(W, 6, "THÔNG TIN NGƯỜI MUA (BUYER)", ln=True)
+    pdf.cell(W, 6, "THÔNG TIN NGƯỜI MUA (BUYER)", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.set_font(FONT, "", 9)
-    pdf.cell(W, 5, f"Người mua hàng (Buyer): {buyer_name}", ln=True)
-    pdf.cell(W, 5, f"Địa chỉ (Address): {buyer_address}", ln=True)
-    pdf.cell(W, 5, f"Mã số thuế (Tax Code): {buyer_tax if buyer_tax else 'N/A'}", ln=True)
+    pdf.cell(W, 5, f"Người mua hàng (Buyer): {buyer_name}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(W, 5, f"Địa chỉ (Address): {buyer_address}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(W, 5, f"Mã số thuế (Tax Code): {buyer_tax if buyer_tax else 'N/A'}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.ln(3)
 
     # ── ITEM TABLE ─────────────────────────────────────────
@@ -160,21 +161,21 @@ def gen_pdf_gtgt(
 
     pdf.set_font(FONT, "I", 9)
     words_val = _number_to_words_vn(int(grand_total)).strip().capitalize()
-    pdf.cell(W, 5, f"Số tiền bằng chữ (Amount in words): {words_val} {'đồng' if currency == 'VND' else currency}", ln=True)
+    pdf.cell(W, 5, f"Số tiền bằng chữ (Amount in words): {words_val} {'đồng' if currency == 'VND' else currency}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     # ── SIGNATURES ────────────────────────────────────────
     pdf.ln(8)
     pdf.set_font(FONT, "B", 9)
     pdf.cell(W/2, 5, "Người mua hàng (Buyer)", align="C")
-    pdf.cell(W/2, 5, "Người bán hàng (Seller)", ln=True, align="C")
+    pdf.cell(W/2, 5, "Người bán hàng (Seller)", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_font(FONT, "I", 8)
     pdf.set_text_color(130,130,130)
     pdf.cell(W/2, 4, "(Ký, ghi rõ họ tên)", align="C")
-    pdf.cell(W/2, 4, "(Ký, ghi rõ họ tên)", ln=True, align="C")
+    pdf.cell(W/2, 4, "(Ký, ghi rõ họ tên)", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_text_color(0,0,0)
     pdf.ln(12)
     pdf.cell(W/2, 4, "____________________________", align="C")
-    pdf.cell(W/2, 4, "____________________________", ln=True, align="C")
+    pdf.cell(W/2, 4, "____________________________", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
 
     # ── VIETQR PAYMENT QR CODE ────────────────────────────
     if settings:
@@ -215,35 +216,35 @@ def gen_pdf_bh(
 
     pdf.set_font(FONT, "B", 9)
     pdf.set_text_color(0, 100, 0)
-    pdf.cell(W, 5, "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", ln=True, align="C")
-    pdf.cell(W, 5, "Độc lập - Tự do - Hạnh phúc", ln=True, align="C")
+    pdf.cell(W, 5, "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
+    pdf.cell(W, 5, "Độc lập - Tự do - Hạnh phúc", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_text_color(0, 0, 0)
     pdf.ln(2)
 
     pdf.set_font(FONT, "B", 14)
-    pdf.cell(W, 8, "HÓA ĐƠN BÁN HÀNG", ln=True, align="C")
+    pdf.cell(W, 8, "HÓA ĐƠN BÁN HÀNG", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_font(FONT, "", 9)
-    pdf.cell(W, 5, f"(SALES RECEIPT / Mẫu 02/BH)  |  Ký hiệu: {series}  |  Số (No.): {inv_id}  |  Ngày (Date): {date}", ln=True, align="C")
+    pdf.cell(W, 5, f"(SALES RECEIPT / Mẫu 02/BH)  |  Ký hiệu: {series}  |  Số (No.): {inv_id}  |  Ngày (Date): {date}", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_font(FONT, "I", 8)
     pdf.set_text_color(150, 150, 150)
-    pdf.cell(W, 4, "Nghị định 123/2020/NĐ-CP — Dành cho hộ kinh doanh / phương pháp trực tiếp", ln=True, align="C")
+    pdf.cell(W, 4, "Nghị định 123/2020/NĐ-CP — Dành cho hộ kinh doanh / phương pháp trực tiếp", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_text_color(0, 0, 0)
     pdf.ln(3)
 
     pdf.set_font(FONT, "B", 10)
-    pdf.cell(W, 6, "THÔNG TIN NGƯỜI BÁN (SELLER)", ln=True)
+    pdf.cell(W, 6, "THÔNG TIN NGƯỜI BÁN (SELLER)", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.set_font(FONT, "", 9)
-    pdf.cell(W, 5, f"Đơn vị (Seller): {seller_name}", ln=True)
-    pdf.cell(W, 5, f"Địa chỉ (Address): {seller_address}", ln=True)
-    pdf.cell(W, 5, f"MST / CCCD (Tax Code / ID): {seller_tax}", ln=True)
-    pdf.cell(W, 5, f"Ngân hàng (Bank): {seller_bank}  |  Số TK: {seller_bank_acc}", ln=True)
+    pdf.cell(W, 5, f"Đơn vị (Seller): {seller_name}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(W, 5, f"Địa chỉ (Address): {seller_address}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(W, 5, f"MST / CCCD (Tax Code / ID): {seller_tax}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(W, 5, f"Ngân hàng (Bank): {seller_bank}  |  Số TK: {seller_bank_acc}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.ln(2)
 
     pdf.set_font(FONT, "B", 10)
-    pdf.cell(W, 6, "THÔNG TIN NGƯỜI MUA (BUYER)", ln=True)
+    pdf.cell(W, 6, "THÔNG TIN NGƯỜI MUA (BUYER)", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.set_font(FONT, "", 9)
-    pdf.cell(W, 5, f"Người mua (Buyer): {buyer_name}", ln=True)
-    pdf.cell(W, 5, f"Địa chỉ (Address): {buyer_address if buyer_address else 'N/A'}", ln=True)
+    pdf.cell(W, 5, f"Người mua (Buyer): {buyer_name}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(W, 5, f"Địa chỉ (Address): {buyer_address if buyer_address else 'N/A'}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.ln(3)
 
     # Table (no VAT column for 02/BH)
@@ -276,20 +277,20 @@ def gen_pdf_bh(
     pdf.cell(40,  7, f"{fmt(total)} {currency}", align="R"); pdf.ln()
     pdf.set_font(FONT, "I", 9)
     words_val = _number_to_words_vn(int(total)).strip().capitalize()
-    pdf.cell(W, 5, f"Số tiền bằng chữ (Amount in words): {words_val} {'đồng' if currency == 'VND' else currency}", ln=True)
+    pdf.cell(W, 5, f"Số tiền bằng chữ (Amount in words): {words_val} {'đồng' if currency == 'VND' else currency}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     pdf.ln(8)
     pdf.set_font(FONT, "B", 9)
     pdf.cell(W/2, 5, "Người mua hàng (Buyer)", align="C")
-    pdf.cell(W/2, 5, "Người bán hàng (Seller)", ln=True, align="C")
+    pdf.cell(W/2, 5, "Người bán hàng (Seller)", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_font(FONT, "I", 8)
     pdf.set_text_color(130, 130, 130)
     pdf.cell(W/2, 4, "(Ký, ghi rõ họ tên)", align="C")
-    pdf.cell(W/2, 4, "(Ký, ghi rõ họ tên)", ln=True, align="C")
+    pdf.cell(W/2, 4, "(Ký, ghi rõ họ tên)", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
     pdf.set_text_color(0, 0, 0)
     pdf.ln(12)
     pdf.cell(W/2, 4, "____________________________", align="C")
-    pdf.cell(W/2, 4, "____________________________", ln=True, align="C")
+    pdf.cell(W/2, 4, "____________________________", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
 
     # ── VIETQR PAYMENT QR CODE ────────────────────────────
     if settings:

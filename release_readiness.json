@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "product": "VN SME Ledger",
-  "version_label": "Beta v8",
+  "version_label": "Alpha v1",
   "status": "ADVISORY",
   "last_reviewed": "2026-08-24",
   "policy": "Readiness is advisory: builds are permitted, but unresolved checks must be disclosed and do not constitute legal or filing certification.",

@@ -38,12 +38,12 @@ from ui.autocomplete import install_line_edit_completer
 # ---------- QSS STYLESHEET (Modern Dark-Accent Theme) ----------
 STYLESHEET = """
 QMainWindow {
-    background-color: #F4F6F8;
+    background-color: #F5F1E8;
 }
 
 QTabWidget::pane {
     border: none;
-    background: #F4F6F8;
+    background: #F5F1E8;
 }
 
 QTabBar::tab {
@@ -177,16 +177,16 @@ QLabel {
 }
 
 #appShell {
-    background: #F4F6F8;
+    background: #F5F1E8;
 }
 
 #contentShell {
-    background: #F4F6F8;
+    background: #F5F1E8;
 }
 
 #contentTopBar {
-    background: #FFFFFF;
-    border-bottom: 1px solid #D8E1EA;
+    background: #FFFEFA;
+    border-bottom: 1px solid #E8E1D3;
 }
 
 #currentPageTitle {
@@ -219,25 +219,90 @@ QLabel {
 }
 
 #dashboardHeader {
-    background: transparent;
+    background: #FFFDF8;
+    border: 1px solid #E8E1D3;
+    border-radius: 14px;
 }
 
 #dashboardEyebrow {
-    color: #2B6F98;
+    color: #7B6A50;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0;
 }
 
 #dashboardHeaderTitle {
-    color: #102A43;
-    font-size: 22px;
+    color: #283444;
+    font-size: 21px;
     font-weight: 800;
 }
 
 #dashboardHeaderSubtitle {
-    color: #64748B;
+    color: #716E68;
     font-size: 11px;
+}
+
+#dashboardDateChip {
+    color: #64583F;
+    background: #F3EBDD;
+    border: 1px solid #E5D8C3;
+    border-radius: 12px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#dashboardIntegrity {
+    min-width: 175px;
+}
+
+#dashboardWorkflowTitle {
+    color: #625B50;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 1px 2px 2px 2px;
+}
+
+#dashboardWorkflowTileTitle {
+    color: #283444;
+    font-size: 12px;
+    font-weight: 800;
+    background: transparent;
+    border: none;
+}
+
+#dashboardWorkflowTileCopy {
+    color: #68645D;
+    font-size: 10px;
+    background: transparent;
+    border: none;
+}
+
+#dashboardWorkflowOpen {
+    background: rgba(255, 255, 255, 180);
+    color: #50604A;
+    border: 1px solid rgba(103, 116, 89, 60);
+    border-radius: 8px;
+    text-align: left;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+#dashboardWorkflowOpen:hover {
+    background: #FFFFFF;
+    color: #40513B;
+}
+
+#dashboardProfileProgress {
+    border: none;
+    border-radius: 4px;
+    background: #ECE7DD;
+}
+
+#dashboardProfileProgress::chunk {
+    background: #87976E;
+    border-radius: 4px;
 }
 
 #dashboardKpiStrip, #dashboardActionSurface {
@@ -245,15 +310,15 @@ QLabel {
 }
 
 #dashboardSurface {
-    background: #FFFFFF;
-    border: 1px solid #D8E1EA;
-    border-radius: 7px;
+    background: #FFFEFB;
+    border: 1px solid #E8E1D3;
+    border-radius: 14px;
 }
 
 #dashboardPane {
-    background: #FFFFFF;
-    border: 1px solid #D8E1EA;
-    border-radius: 7px;
+    background: #FFFEFB;
+    border: 1px solid #E8E1D3;
+    border-radius: 14px;
 }
 
 #dashboardSectionTitle {
@@ -269,12 +334,12 @@ QLabel {
 
 #pageScroll {
     border: none;
-    background: #F4F6F8;
+    background: #F5F1E8;
 }
 
 #appSidebar {
-    background: #FBFCFD;
-    border-right: 1px solid #D9E2EC;
+    background: #F1EDE3;
+    border-right: 1px solid #E4DCCB;
 }
 
 #navBrand {
@@ -297,26 +362,35 @@ QLabel {
     padding: 12px 6px 5px 6px;
 }
 
+#navGroupLabel {
+    color: #948875;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 9px 8px 2px 8px;
+}
+
 #navButton {
     background: transparent;
     color: #334155;
     border: none;
-    border-radius: 5px;
+    border-radius: 10px;
     text-align: left;
-    padding: 8px 10px;
-    min-height: 40px;
-    font-size: 14px;
+    padding: 6px 9px;
+    min-height: 34px;
+    font-size: 12px;
     font-weight: 600;
 }
 
 #navButton:hover {
-    background: #E7F0F5;
-    color: #164A6B;
+    background: #E8E0D1;
+    color: #4D5948;
 }
 
 #navButton:checked {
-    background: #1F5B82;
-    color: #FFFFFF;
+    background: #E9E2D4;
+    color: #40513B;
+    border: 1px solid #B9AC92;
+    font-weight: 800;
 }
 
 #navButton:focus {
@@ -334,6 +408,13 @@ QLabel {
     background: #E7F0F5;
     color: #164A6B;
     text-align: left;
+}
+
+#navPlaybook, #navHelp {
+    border-radius: 10px;
+    min-height: 31px;
+    padding: 5px 9px;
+    font-size: 11px;
 }
 
 QStatusBar {
@@ -364,11 +445,11 @@ QScrollArea#pageScroll {
 }
 
 QScrollArea#pageScroll > QWidget > QWidget {
-    background: #F5F7FA;
+    background: #F5F1E8;
 }
 
 QTabWidget > QWidget {
-    background: #F4F6F8;
+    background: #F5F1E8;
 }
 
 QFrame#legalSourceStrip, QFrame#legalActionStrip {
@@ -506,16 +587,20 @@ class VnSmeLedgerApp(QMainWindow):
 
         self.nav_playbook = QPushButton("Lộ trình kinh doanh")
         self.nav_playbook.setObjectName("navPlaybook")
+        self.nav_playbook.setProperty("compact", True)
+        self.nav_playbook.setMinimumHeight(31)
         self.nav_playbook.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogInfoView))
-        self.nav_playbook.setIconSize(QSize(20, 20))
+        self.nav_playbook.setIconSize(QSize(17, 17))
         self.nav_playbook.setToolTip("Xem các bước vận hành doanh nghiệp tại Việt Nam")
         self.nav_playbook.clicked.connect(self._open_business_playbook)
         sidebar_layout.addWidget(self.nav_playbook)
 
         self.nav_help = QPushButton("Trợ giúp")
         self.nav_help.setObjectName("navHelp")
+        self.nav_help.setProperty("compact", True)
+        self.nav_help.setMinimumHeight(31)
         self.nav_help.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogHelpButton))
-        self.nav_help.setIconSize(QSize(20, 20))
+        self.nav_help.setIconSize(QSize(17, 17))
         self.nav_help.setToolTip("Mở trợ giúp theo trang đang mở")
         self.nav_help.clicked.connect(self._open_help)
         sidebar_layout.addWidget(self.nav_help)
@@ -648,7 +733,7 @@ class VnSmeLedgerApp(QMainWindow):
         nav_button = QPushButton(compact_labels.get(key, label))
         nav_button.setObjectName("navButton")
         nav_button.setCheckable(True)
-        nav_button.setMinimumHeight(40)
+        nav_button.setMinimumHeight(34)
         nav_button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         nav_button.setToolTip(label)
         icon_map = {
@@ -666,7 +751,7 @@ class VnSmeLedgerApp(QMainWindow):
         }
         if key in icon_map:
             nav_button.setIcon(self.style().standardIcon(icon_map[key]))
-            nav_button.setIconSize(QSize(20, 20))
+            nav_button.setIconSize(QSize(17, 17))
         nav_button.clicked.connect(lambda checked=False, i=index: self.tabs.setCurrentIndex(i))
         self._nav_layout.addWidget(nav_button)
         self._nav_buttons[key] = nav_button
@@ -800,6 +885,10 @@ class VnSmeLedgerApp(QMainWindow):
         title, context = metadata.get(key, metadata["home"])
         self.current_page_title.setText(title)
         self.current_page_context.setText(context)
+        # The dashboard has its own large greeting/status banner. Hiding this
+        # generic strip on Home removes a duplicate title and matches the
+        # reference's single, calmer welcome header. Other pages keep context.
+        self.content_top_bar.setVisible(key != "home")
         for button_key, button in self._nav_buttons.items():
             button.setChecked(button_key == key)
 

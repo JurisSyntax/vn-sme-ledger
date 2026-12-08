@@ -1,37 +1,83 @@
-import os, shutil, zipfile
+"""Create a source archive without local data, caches, or build output."""
+
+import os
+import zipfile
+from pathlib import Path
+
+
+IGNORED_DIR_NAMES = {
+    ".venv", "dist", "build", "__pycache__", ".git", ".gemini",
+    ".pytest_cache", ".gradle", ".idea", "backups", "invoices",
+    "contracts", "logs", "scratch", "temp", "qa_docx",
+}
+IGNORED_DATA_FILES = {
+    "settings.json", "ai_profiles.json", "ai_skills.json", "market_cache.json",
+}
+IGNORED_FILES = {
+    "vn_sme_ledger_source.zip", "creds.json", ".env", "signing.properties",
+    "desktop.ini", "thumbs.db", ".ds_store", "build_pyqt6.err",
+    "build_pyqt6.log", "lbl_output.txt",
+}
+
+
+def is_excluded(relative_path, *, is_dir=False):
+    """Match known generated or user-private paths without substring false hits."""
+    relative_path = Path(relative_path)
+    parts = relative_path.parts
+    parent_parts = parts if is_dir else parts[:-1]
+    if any(part.casefold() in IGNORED_DIR_NAMES for part in parent_parts):
+        return True
+    if is_dir:
+        return False
+
+    name = relative_path.name.casefold()
+    if name in IGNORED_FILES or relative_path.suffix.casefold() in {".pyc", ".pyo", ".log", ".err"}:
+        return True
+    if name.startswith("release-keystore.") or relative_path.suffix.casefold() in {".key", ".pem", ".p12", ".pfx"}:
+        return True
+    if parts and parts[0].casefold() == "data":
+        if relative_path.suffix.casefold() == ".db" or name in IGNORED_DATA_FILES:
+            return True
+    if len(parts) == 1 and relative_path.suffix.casefold() == ".png":
+        if name.startswith("qa_") or name.startswith("ui_review_ledger_") or name == "legal_before_fix.png":
+            return True
+    return False
+
+
+def iter_source_files(project_dir):
+    """Yield safe archive inputs as (absolute path, relative path) pairs."""
+    project_dir = Path(project_dir).resolve()
+    for current, directories, filenames in os.walk(project_dir):
+        current_path = Path(current)
+        relative_dir = current_path.relative_to(project_dir)
+        directories[:] = [
+            name for name in directories
+            if not is_excluded(relative_dir / name, is_dir=True)
+        ]
+        for filename in filenames:
+            relative_path = relative_dir / filename
+            if not is_excluded(relative_path):
+                yield current_path / filename, relative_path
+
+
+def create_source_zip(project_dir, zip_path):
+    project_dir = Path(project_dir).resolve()
+    zip_path = Path(zip_path).resolve()
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for file_path, relative_path in iter_source_files(project_dir):
+            archive.write(file_path, relative_path.as_posix())
+    return zip_path
+
 
 def clean_and_zip():
-    project_dir = os.path.dirname(os.path.abspath(__file__))
-    zip_name = "VN_SME_Ledger_Source.zip"
-    
-    # Folders/Files to ignore
-    ignored_patterns = [
-        ".venv", "dist", "build", "__pycache__", ".git", ".gemini", 
-        "data/ledger.db", "data/backups", "invoices", "contracts"
-    ]
-    
-    print("🧹 Cleaning and Packaging project for GitHub...")
-    
-    with zipfile.ZipFile(zip_name, 'w', zipfile.ZIP_DEFLATED) as zipf:
-        for root, dirs, files in os.walk(project_dir):
-            # Prune ignored directories
-            dirs[:] = [d for d in dirs if not any(p in os.path.join(root, d) for p in ignored_patterns)]
-            
-            for file in files:
-                file_path = os.path.join(root, file)
-                rel_path = os.path.relpath(file_path, project_dir)
-                
-                # Skip if file itself is ignored or matches patterns
-                if any(p in rel_path for p in ignored_patterns) or file == zip_name:
-                    continue
-                
-                print(f"  + Adding {rel_path}")
-                zipf.write(file_path, rel_path)
-                
-    size_mb = os.path.getsize(zip_name) / (1024 * 1024)
-    print(f"\n✅ SUCCESS! Created: {zip_name}")
-    print(f"📊 Final Size: {size_mb:.2f} MB (Well under 25MB!)")
-    print("💡 You can now upload this ZIP file directly to GitHub.")
+    project_dir = Path(__file__).resolve().parent
+    zip_path = project_dir / "VN_SME_Ledger_Source.zip"
+    print("Cleaning and packaging project source...")
+    create_source_zip(project_dir, zip_path)
+    size_mb = zip_path.stat().st_size / (1024 * 1024)
+    print(f"Created: {zip_path}")
+    print(f"Archive size: {size_mb:.2f} MB")
+
 
 if __name__ == "__main__":
     clean_and_zip()

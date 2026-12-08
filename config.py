@@ -1,7 +1,7 @@
 import json, os, sys
 
 APP_NAME = "VN SME Ledger"
-APP_VERSION = "Beta v8"
+APP_VERSION = "Alpha v1"
 APP_DISPLAY_NAME = f"{APP_NAME} ({APP_VERSION})"
 
 DEFAULT_SETTINGS = {
@@ -167,8 +167,9 @@ LABELS = {
         "settings_bank_acc": "Số tài khoản:",
         "settings_inv_type": "Loại hóa đơn:",
         "settings_save": "Lưu cài đặt (Save)",
-        "dashboard_title": "VN SME Ledger (Beta v8)",
+        "dashboard_title": APP_DISPLAY_NAME,
         "dashboard_subtitle": "HỆ THỐNG QUẢN TRỊ DOANH NGHIỆP",
+        "profit_before_tax": "LỢI NHUẬN TRƯỚC THUẾ",
         "recent_activities": "🕒 HOẠT ĐỘNG",
         "quick_access": "🚀 TRUY CẬP NHANH",
         "smart_reminders": "🔔 NHẮC VIỆC THÔNG MINH",
@@ -246,8 +247,9 @@ LABELS = {
         "settings_bank_acc": "Bank Account No:",
         "settings_inv_type": "Invoice Type:",
         "settings_save": "Save Settings",
-        "dashboard_title": "VN SME Ledger (Beta v8)",
+        "dashboard_title": APP_DISPLAY_NAME,
         "dashboard_subtitle": "ENTERPRISE RESOURCE PLANNING",
+        "profit_before_tax": "PROFIT BEFORE TAX",
         "recent_activities": "🕒 ACTIVITIES",
         "quick_access": "🚀 QUICK ACCESS",
         "smart_reminders": "🔔 SMART REMINDERS",

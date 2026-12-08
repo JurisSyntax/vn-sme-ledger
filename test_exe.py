@@ -20,7 +20,12 @@ def launch_executable(exe_path, seconds=10, require_qt_ready=False):
         print(f"FAILED: missing executable {exe}")
         return False
 
-    with tempfile.TemporaryDirectory(prefix="vn_sme_exe_smoke_") as run_dir:
+    # Windows can briefly keep SQLite DB handles open after taskkill returns.
+    # The test directory is isolated and disposable; retry cleanup without
+    # turning a successful startup probe into a false failure on that race.
+    with tempfile.TemporaryDirectory(
+        prefix="vn_sme_exe_smoke_", ignore_cleanup_errors=(os.name == "nt")
+    ) as run_dir:
         ready_marker = Path(run_dir) / "qt-ready.txt"
         env = os.environ.copy()
         if require_qt_ready:
@@ -48,7 +53,7 @@ def launch_executable(exe_path, seconds=10, require_qt_ready=False):
                     return False
                 if require_qt_ready and ready_marker.is_file():
                     title = ready_marker.read_text(encoding="utf-8")
-                    if "VN SME Ledger" not in title:
+                    if "VN SME Ledger" not in title or "Alpha v1" not in title:
                         print(f"FAILED: unexpected Qt window title: {title!r}")
                         return False
                     ready = True
@@ -69,6 +74,8 @@ def launch_executable(exe_path, seconds=10, require_qt_ready=False):
                     return False
             else:
                 _stop_process_tree(process)
+                if os.name == "nt":
+                    time.sleep(0.5)
             print(f"SUCCESS: {exe} reached startup readiness.")
             return True
         except OSError as exc:
@@ -95,6 +102,10 @@ def _stop_process_tree(process):
                 )
             except (OSError, subprocess.TimeoutExpired):
                 pass
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            pass
     if process.poll() is None:
         process.kill()
         try:
