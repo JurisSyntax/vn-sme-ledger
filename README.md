@@ -38,8 +38,6 @@ pip install -r requirements.txt PyQt6
 python main_qt.py
 ```
 
-The classic Tkinter interface can be started with `python main.py`.
-
 ### Local annotation setup
 
 Open **Công cụ → Trợ lý gán nhãn**, then load images, a folder, or embedded images from a Word/Excel file. The optional local detector can download its model from the workspace. Vietnamese OCR also requires a local Tesseract installation with the Vietnamese language data installed. Hosted inference is only used when the user explicitly chooses it and configures it.
@@ -52,11 +50,12 @@ With dependencies installed in `.venv`, run:
 .\build_exe.bat
 ```
 
-The build script creates the Stable Tkinter and PyQt6 executables under `dist/` and runs isolated startup smoke checks. Upload only the intended executable artifacts; do not include local `data/`, logs, customer exports, or settings files in a GitHub release.
+The build script creates the PyQt6 executable under `dist/` and runs an isolated startup smoke check. The older Tkinter Stable executable is retired. Keep local `data/`, logs, customer exports, and settings out of GitHub releases.
 
 ## Privacy & release status
 
 - The app is offline-first. Optional online services are user-controlled.
+- **Shopee/Grab live sync is not included in this public pre-release.** Any future direct connection is for authorized merchants only and requires the platform's developer/partner access and the merchant's shop/store authorization. No platform credentials are bundled. Public users can import compatible files they provide where the import profile supports them.
 - Ledger and annotation projects are local files. Treat database files, settings, exports, logs, and backups as private business data.
 - AI detections and OCR text are suggestions, not verified accounting or legal facts.
 - The release-readiness record is currently **ADVISORY**; the application has not been independently certified for Vietnamese tax, payroll, or filing compliance.

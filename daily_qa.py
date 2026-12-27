@@ -12,7 +12,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
 REQUIRED_EXES = (
-    ROOT / "dist" / "VN_SME_Ledger_Stable.exe",
     ROOT / "dist" / "VN_SME_Ledger_PyQt6.exe",
 )
 
@@ -37,7 +36,6 @@ CHECKS = (
         {},
         180,
     ),
-    ("Stable Tk startup crash check", ("test_startup.py",), {}, 180),
     (
         "PyQt6 startup crash check",
         ("test_startup_qt.py",),
@@ -47,7 +45,7 @@ CHECKS = (
     ("SQLite/backend transaction smoke", ("test_backend.py",), {}, 180),
     ("Accounting volume stress workload", ("qa_accounting_stress.py",), {}, 300),
     (
-        "Stable and PyQt6 packaged EXE crash checks",
+        "PyQt6 packaged EXE crash check",
         ("-m", "pytest", "-q", "test_exe.py"),
         {"RUN_EXE_TESTS": "1"},
         300,

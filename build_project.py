@@ -26,7 +26,24 @@ def main(argv=None):
         action="store_true",
         help="Deprecated compatibility flag; all builds now run the same non-blocking readiness advisory.",
     )
+    parser.add_argument(
+        "--build-root",
+        type=Path,
+        default=PROJECT_ROOT / "build",
+        help="PyInstaller work/spec directory (can be outside the repo to keep it small).",
+    )
     args = parser.parse_args(argv)
+
+    build_root = args.build_root.expanduser()
+    if not build_root.is_absolute():
+        build_root = PROJECT_ROOT / build_root
+    build_root = build_root.resolve()
+    workpath = build_root / "release_pyqt6"
+    specpath = build_root / "release_specs"
+    if specpath.drive.casefold() != PROJECT_ROOT.drive.casefold():
+        # PyInstaller computes paths relative to the generated spec, which
+        # requires that the spec and source script share a Windows drive.
+        specpath = PROJECT_ROOT / ".venv" / "pyinstaller_release_specs"
 
     venv_python = str(PROJECT_ROOT / ".venv" / "Scripts" / "python.exe")
     if not os.path.exists(venv_python):
@@ -47,22 +64,6 @@ def main(argv=None):
     font_data = add_data("assets/fonts", "assets/fonts")
     icon_path = PROJECT_ROOT / "logo.ico"
     common_excludes = '--exclude-module pytest --exclude-module _pytest --exclude-module scipy'
-    stable_data = " ".join((
-        add_data("presets", "presets"),
-        add_data("logo.ico", "."),
-        font_data,
-        add_data("docs/ANNOTATION_ASSISTANT.md", "docs"),
-    ))
-
-    print("--- Building Stable Tkinter version ---")
-    run_cmd(
-        f'"{venv_python}" -m PyInstaller --clean -y --noconfirm --noconsole --onefile '
-        f'--name "VN_SME_Ledger_Stable" --icon "{icon_path}" '
-        f'--distpath "dist" --workpath "build/release_stable" --specpath "build/release_specs" '
-        f'{stable_data} '
-        f'{common_excludes} --exclude-module PyQt6 --exclude-module PySide6 main.py'
-    )
-
     original_path = os.environ.get("PATH")
     system_root = Path(os.environ.get("SystemRoot", r"C:\Windows"))
     controlled_path = os.pathsep.join(str(path) for path in (
@@ -78,21 +79,21 @@ def main(argv=None):
         run_cmd(
             f'"{venv_python}" -m PyInstaller --clean -y --noconfirm --noconsole --onefile '
             f'--name "VN_SME_Ledger_PyQt6" --icon "{icon_path}" '
-            f'--distpath "dist" --workpath "build/release_pyqt6" --specpath "build/release_specs" '
+            f'--distpath "dist" --workpath "{workpath}" --specpath "{specpath}" '
             f'{add_data("presets", "presets")} {add_data("locales", "locales")} '
             f'{add_data("config/countries", "config/countries")} {add_data("logo.ico", ".")} '
             f'{add_data("docs/ANNOTATION_ASSISTANT.md", "docs")} '
             f'{font_data} {common_excludes} --exclude-module tkinter --exclude-module _tkinter main_qt.py'
         )
 
-        print("--- Running smoke tests on built executables ---")
+        print("--- Running the PyQt6 packaged-app smoke test ---")
         run_cmd(f'"{venv_python}" test_exe.py')
     finally:
         if original_path is None:
             os.environ.pop("PATH", None)
         else:
             os.environ["PATH"] = original_path
-    print("ALL BUILDS AND SMOKE TESTS COMPLETED SUCCESSFULLY!")
+    print("PYQT6 BUILD AND SMOKE TEST COMPLETED SUCCESSFULLY!")
     print("Review the readiness advisory before representing an artifact as filing-certified.")
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@
     "attendance_overtime_payroll_workflow": false,
     "document_template_legal_currency": false,
     "offline_online_permission_boundary": false,
-    "pyqt6_stable_parity": false,
+    "pyqt6_ui_quality_accessibility": false,
     "ui_responsive_accessibility": false,
     "full_regression_and_persistence": false
   },
@@ -25,7 +25,7 @@
     "VAT product classification, effective rates/exclusions and eligible input-VAT source documents are not release-certified.",
     "SME VAT input must come from eligible source documents; the 70% estimate cannot be a release calculation.",
     "Payroll insurance bases, caps, overtime classifications and 2026 employer obligations need effective-dated verification.",
-    "End-to-end accounting workflows and PyQt6/Stable parity are not yet release-certified."
+    "End-to-end accounting workflows and PyQt6 UI accessibility are not yet release-certified."
   ],
   "release_evidence": []
 }

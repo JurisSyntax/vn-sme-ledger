@@ -275,7 +275,6 @@ def main() -> int:
         launch_root = root / "packaged_app_runs"
         launch_root.mkdir()
         launches = [
-            _launch(workspace / "dist" / "VN_SME_Ledger_Stable.exe", run_dir=launch_root),
             _launch(workspace / "dist" / "VN_SME_Ledger_PyQt6.exe", run_dir=launch_root),
         ]
         result = {"journey": journey, "executables": launches}

@@ -27,6 +27,8 @@ def capture_all(output_dir: Path | None = None) -> int:
         import main_qt
 
         app = QApplication.instance() or QApplication(sys.argv[:1])
+        main_qt._configure_application_theme(app)
+        main_qt._load_application_font()
         window = main_qt.VnSmeLedgerApp()
         window.show()
         tabs = window.tabs

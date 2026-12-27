@@ -109,6 +109,7 @@ def init_db(path="data/ledger.db"):
         source_id INTEGER DEFAULT NULL,
         posting_key TEXT DEFAULT NULL,
         audit_hash TEXT DEFAULT "",
+        is_sealed INTEGER NOT NULL DEFAULT 0,
         created_at TEXT DEFAULT (strftime('%Y-%m-%d %H:%M:%S','now','localtime'))
     );
     CREATE TABLE IF NOT EXISTS journal_lines (
@@ -219,6 +220,7 @@ def init_db(path="data/ledger.db"):
         "ALTER TABLE journal_entries ADD COLUMN source_type TEXT DEFAULT ''",
         "ALTER TABLE journal_entries ADD COLUMN source_id INTEGER DEFAULT NULL",
         "ALTER TABLE journal_entries ADD COLUMN posting_key TEXT DEFAULT NULL",
+        "ALTER TABLE journal_entries ADD COLUMN is_sealed INTEGER NOT NULL DEFAULT 1",
         "ALTER TABLE inventory ADD COLUMN base_unit TEXT DEFAULT ''",
         "ALTER TABLE inventory ADD COLUMN conv_factor REAL DEFAULT 1.0",
         "ALTER TABLE inventory ADD COLUMN batch_no TEXT DEFAULT ''",
@@ -239,6 +241,7 @@ def init_db(path="data/ledger.db"):
     try:
         conn.execute("INSERT OR IGNORE INTO schema_version (version, description) VALUES (6, 'Beta v6 schema release')")
         conn.execute("INSERT OR IGNORE INTO schema_version (version, description) VALUES (7, 'Auditable posting and inventory transfer foundation')")
+        conn.execute("INSERT OR IGNORE INTO schema_version (version, description) VALUES (8, 'Append-only journal protection')")
         conn.commit()
     except Exception:
         pass
@@ -257,6 +260,7 @@ def init_db(path="data/ledger.db"):
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_journal_entries_posting_key "
         "ON journal_entries(posting_key) WHERE posting_key IS NOT NULL AND posting_key <> ''"
     )
+    ensure_journal_immutability(conn)
     conn.commit()
 
     try:
@@ -276,6 +280,54 @@ def init_db(path="data/ledger.db"):
         pass
 
     return conn
+
+
+def ensure_journal_immutability(conn):
+    """Install database guards that make posted journal rows append-only."""
+    conn.executescript("""
+    CREATE TRIGGER IF NOT EXISTS trg_journal_entries_no_update
+    BEFORE UPDATE ON journal_entries
+    WHEN OLD.is_sealed <> 0
+      OR NEW.is_sealed <> 1
+      OR NEW.id IS NOT OLD.id
+      OR NEW.date IS NOT OLD.date
+      OR NEW.ref IS NOT OLD.ref
+      OR NEW.note IS NOT OLD.note
+      OR NEW.type IS NOT OLD.type
+      OR NEW.client_id IS NOT OLD.client_id
+      OR NEW.supplier_id IS NOT OLD.supplier_id
+      OR NEW.invoice_id IS NOT OLD.invoice_id
+      OR NEW.source_type IS NOT OLD.source_type
+      OR NEW.source_id IS NOT OLD.source_id
+      OR NEW.posting_key IS NOT OLD.posting_key
+      OR NEW.audit_hash IS NOT OLD.audit_hash
+      OR NEW.due_date IS NOT OLD.due_date
+      OR NEW.created_at IS NOT OLD.created_at
+    BEGIN
+        SELECT RAISE(ABORT, 'Journal entries are append-only; post a reversal instead');
+    END;
+    CREATE TRIGGER IF NOT EXISTS trg_journal_entries_no_delete
+    BEFORE DELETE ON journal_entries
+    BEGIN
+        SELECT RAISE(ABORT, 'Journal entries are append-only; post a reversal instead');
+    END;
+    CREATE TRIGGER IF NOT EXISTS trg_journal_lines_no_update
+    BEFORE UPDATE ON journal_lines
+    BEGIN
+        SELECT RAISE(ABORT, 'Journal lines are append-only; post a reversal instead');
+    END;
+    CREATE TRIGGER IF NOT EXISTS trg_journal_lines_no_delete
+    BEFORE DELETE ON journal_lines
+    BEGIN
+        SELECT RAISE(ABORT, 'Journal lines are append-only; post a reversal instead');
+    END;
+    CREATE TRIGGER IF NOT EXISTS trg_journal_lines_no_insert_after_seal
+    BEFORE INSERT ON journal_lines
+    WHEN COALESCE((SELECT is_sealed FROM journal_entries WHERE id=NEW.entry_id), 1) <> 0
+    BEGIN
+        SELECT RAISE(ABORT, 'Journal lines are append-only after posting');
+    END;
+    """)
 
 def _ensure_phase1_schema(conn):
     conn.executescript('''
@@ -543,6 +595,9 @@ def _insert_journal_entry(
     eid = cur.lastrowid
     cur.executemany("INSERT INTO journal_lines VALUES (NULL,?,?,?,?)",
                     [(eid, *line) for line in normalized])
+    cur.execute("UPDATE journal_entries SET is_sealed=1 WHERE id=? AND is_sealed=0", (eid,))
+    if cur.rowcount != 1:
+        raise ValueError("Không thể niêm phong bút toán đã ghi sổ")
     return eid
 
 
@@ -593,19 +648,10 @@ def update_entry(conn, entry_id, date, ref, note, lines, tx_type="", client_id=N
         raise ValueError("Không thể sửa bút toán liên kết hóa đơn; hãy điều chỉnh từ quy trình hóa đơn")
     assert_period_open(conn, current[0])
     assert_period_open(conn, date)
-    normalized = _validate_journal_lines(conn, lines)
-    with conn:
-        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        ahash = _audit_hash(date, ref, note, normalized, tx_type, client_id, supplier_id)
-        cur = conn.execute(
-            "UPDATE journal_entries SET date=?, ref=?, note=?, type=?, client_id=?, supplier_id=?, audit_hash=?, created_at=? WHERE id=?",
-            (date, ref, note, tx_type, client_id, supplier_id, ahash, ts, entry_id)
-        )
-        if cur.rowcount != 1:
-            raise ValueError(f"Không tìm thấy chứng từ #{entry_id}")
-        conn.execute("DELETE FROM journal_lines WHERE entry_id=?", (entry_id,))
-        conn.executemany("INSERT INTO journal_lines VALUES (NULL,?,?,?,?)",
-                         [(entry_id, *line) for line in normalized])
+    raise ValueError(
+        "Sổ cái chỉ ghi nối tiếp: không thể sửa bút toán đã ghi sổ. "
+        "Hãy đảo bút toán rồi ghi một bút toán mới."
+    )
 
 def _check_balanced(lines):
     dr = sum((_decimal_amount(l[1], "Nợ") for l in lines), Decimal("0.00"))
@@ -709,9 +755,10 @@ def delete_entry(conn, entry_id):
     if _entry_is_protected(conn, entry_id, current[1], current[2], current[3], current[4], current[5], current[6]):
         raise ValueError("Không thể xóa bút toán liên kết hóa đơn; hãy điều chỉnh từ quy trình hóa đơn")
     assert_period_open(conn, current[0])
-    conn.execute("DELETE FROM journal_entries WHERE id=?", (entry_id,))
-    conn.commit()
-    return True
+    raise ValueError(
+        "Sổ cái chỉ ghi nối tiếp: không thể xóa bút toán đã ghi sổ. "
+        "Hãy đảo bút toán để giữ nguyên dấu vết kiểm toán."
+    )
 
 
 def reverse_entry(conn, entry_id, reversal_date, ref="", note=""):
@@ -725,6 +772,12 @@ def reverse_entry(conn, entry_id, reversal_date, ref="", note=""):
         raise ValueError(f"Không tìm thấy chứng từ #{entry_id}")
     if _entry_is_protected(conn, entry_id, row[1], row[3], row[6], row[7], row[8], row[9]):
         raise ValueError("Không thể đảo bút toán liên kết hóa đơn; hãy điều chỉnh từ quy trình hóa đơn")
+    existing_reversal = conn.execute(
+        "SELECT id FROM journal_entries WHERE source_type='REVERSAL' AND source_id=? ORDER BY id LIMIT 1",
+        (entry_id,),
+    ).fetchone()
+    if existing_reversal:
+        return int(existing_reversal[0])
     lines = conn.execute(
         "SELECT account, debit, credit FROM journal_lines WHERE entry_id=? ORDER BY id",
         (entry_id,),
@@ -743,6 +796,9 @@ def reverse_entry(conn, entry_id, reversal_date, ref="", note=""):
         "Reversal",
         client_id=row[4],
         supplier_id=row[5],
+        source_type="REVERSAL",
+        source_id=entry_id,
+        posting_key=f"reversal:{entry_id}",
     )
 
 def get_flat_df(conn):
@@ -1095,9 +1151,26 @@ def next_invoice_number(conn, inv_type="01GTGT"):
         seq = 1
     return f"{prefix}-{seq:04d}"
 
+def has_currency_dependent_records(conn):
+    """Return whether changing the entity's accounting currency would relabel data."""
+    tables = {
+        row[0] for row in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        ).fetchall()
+    }
+    for table in (
+        "journal_entries", "invoices", "order_documents", "inventory",
+        "fixed_assets", "employee_ledger",
+    ):
+        if table in tables and conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone():
+            return True
+    return False
+
+
 def save_invoice(
     conn, inv_number, inv_type, client_id, date, items_json, subtotal, vat, total, pdf_path,
     company_name="", seller_full_name="", auto_post=False,
+    source_document_id=None, linked_by="Người dùng cục bộ",
 ):
     assert_period_open(conn, date)
     cur = conn.cursor()
@@ -1118,8 +1191,13 @@ def save_invoice(
         "items": items,
     })
 
+    stock_plan = None
+    if source_document_id is not None:
+        from core.order_flow import quote_invoice_stock_plan
+        stock_plan = quote_invoice_stock_plan(conn, source_document_id, items)
+
     # Keep invoice persistence and inventory deduction in one transaction.
-    inventory_cogs = 0.0
+    inventory_cogs = sum(row["delivered_cogs"] for row in (stock_plan or []))
     journal_entry_id = None
     with conn:
         invoice_id = conn.execute(
@@ -1129,7 +1207,7 @@ def save_invoice(
         ).lastrowid
 
         from core.inventory import post_stock_out
-        for item in items:
+        for item_index, item in enumerate(items):
             item_id = item.get("item_id")
             if item_id:
                 stock_row = cur.execute(
@@ -1145,16 +1223,21 @@ def save_invoice(
                 iid, factor = stock_row
                 from core.validation import parse_number
                 safe_factor = parse_number(factor, "Tỷ lệ quy đổi", default=1.0, minimum=0.000001)
-                deduct_qty = float(item["qty"]) * safe_factor
-                inventory_cogs += float(post_stock_out(
-                    conn,
-                    iid,
-                    deduct_qty,
-                    date=date,
-                    note=f"HĐ {inv_number}",
-                    method="weighted_avg",
-                    commit=False,
-                ) or 0.0)
+                planned_qty = (
+                    stock_plan[item_index]["stock_qty"]
+                    if stock_plan is not None else float(item["qty"])
+                )
+                deduct_qty = float(planned_qty) * safe_factor
+                if deduct_qty > 0.000001:
+                    inventory_cogs += float(post_stock_out(
+                        conn,
+                        iid,
+                        deduct_qty,
+                        date=date,
+                        note=f"HĐ {inv_number}",
+                        method="weighted_avg",
+                        commit=False,
+                    ) or 0.0)
 
         if auto_post:
             journal_lines = [("511", 0, subtotal), ("131", subtotal + vat, 0)]
@@ -1172,6 +1255,18 @@ def save_invoice(
                 "Sales",
                 client_id,
                 invoice_id=invoice_id,
+            )
+
+        if source_document_id is not None:
+            from core.order_flow import link_invoice_to_document
+            link_invoice_to_document(
+                conn,
+                source_document_id,
+                invoice_id,
+                linked_by=linked_by,
+                link_type="QUOTE_INVOICE",
+                _manage_transaction=False,
+                _ensure_schema=False,
             )
 
     # The caller can use this cost to post the matching Dr 632 / Cr 156 lines.
@@ -1199,11 +1294,10 @@ def get_invoices(conn, client_id=None):
     return df
 
 def delete_invoice(conn, inv_number):
-    """Delete a locally issued, unsettled invoice and safely reverse its stock effect.
+    """Delete an unposted local invoice and safely reverse its stock effect.
 
-    An invoice is only removable while its own period remains open. Later stock
-    movements make a physical rollback ambiguous, so those cases must use an
-    explicit correction workflow instead of rewriting history.
+    Posted invoices are retained because removing them would invalidate the
+    append-only journal. Later stock movements make rollback ambiguous too.
     """
     cur = conn.cursor()
     invoice = cur.execute(
@@ -1250,12 +1344,17 @@ def delete_invoice(conn, inv_number):
         if len(entry_ids) > 1:
             raise ValueError("Không thể xác định duy nhất bút toán hóa đơn cũ; hãy lập chứng từ điều chỉnh")
 
+    if entry_ids:
+        raise ValueError(
+            "Không thể xóa hóa đơn đã ghi sổ. Giữ nguyên hóa đơn và ghi chứng từ điều chỉnh "
+            "theo quy định để bảo toàn dấu vết kiểm toán."
+        )
+
     with conn:
         for _, item_id, qty in stock_rows:
             cur.execute("UPDATE inventory SET qty=COALESCE(qty, 0)+? WHERE id=?", (qty, item_id))
         if stock_rows:
             cur.executemany("DELETE FROM inventory_log WHERE id=?", [(row[0],) for row in stock_rows])
-        cur.executemany("DELETE FROM journal_entries WHERE id=?", [(entry_id,) for entry_id in entry_ids])
         cur.execute("DELETE FROM invoices WHERE id=?", (invoice_id,))
     return True
 

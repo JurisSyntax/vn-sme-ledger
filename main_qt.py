@@ -35,128 +35,168 @@ from ui.autocomplete import install_line_edit_completer
 
 
 
-# ---------- QSS STYLESHEET (Modern Dark-Accent Theme) ----------
+# ---------- QSS STYLESHEET (Shared Modern Light Theme) ----------
 STYLESHEET = """
 QMainWindow {
-    background-color: #F5F1E8;
+    background-color: #F5F7FA;
+    color: #172B4D;
 }
 
 QTabWidget::pane {
     border: none;
-    background: #F5F1E8;
+    background: #F5F7FA;
 }
 
 QTabBar::tab {
-    background: #E8EDF2;
-    color: #555555;
-    padding: 8px 12px;
-    margin-right: 2px;
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
+    background: #F1F5F9;
+    color: #475569;
+    padding: 9px 14px;
+    margin-right: 4px;
+    border: 1px solid transparent;
+    border-radius: 8px;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     min-width: 0;
 }
 
 QTabBar::tab:selected {
-    background: #1F5B82;
-    color: #FFFFFF;
+    background: #FFFFFF;
+    border-color: #DBE4EF;
+    color: #1D4ED8;
     font-weight: 700;
 }
 
 QTabBar::tab:hover:!selected {
-    background: #E7F0F5;
-    color: #164A6B;
+    background: #EAF2FF;
+    color: #1D4ED8;
 }
 
 QPushButton {
-    background-color: #1F5B82;
-    color: white;
-    border: none;
+    background-color: #FFFFFF;
+    color: #334155;
+    border: 1px solid #D4DDE8;
     padding: 8px 14px;
-    border-radius: 4px;
-    font-size: 14px;
+    border-radius: 8px;
+    font-size: 13px;
     font-weight: 600;
-    min-height: 38px;
+    min-height: 36px;
 }
 
 QPushButton:hover {
-    background-color: #2B6F98;
+    background-color: #F4F8FF;
+    border-color: #9BBDF0;
+    color: #1D4ED8;
 }
 
 QPushButton:pressed {
-    background-color: #164A6B;
+    background-color: #EAF2FF;
+    border-color: #7DA8E8;
 }
+
+QPushButton:focus {
+    border: 2px solid #60A5FA;
+}
+
+QPushButton[cssClass="primary"] {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+}
+QPushButton[cssClass="primary"]:hover { background-color: #1D4ED8; border-color: #1D4ED8; color: #FFFFFF; }
+QPushButton[cssClass="primary"]:pressed { background-color: #1E40AF; border-color: #1E40AF; }
 
 QPushButton[cssClass="success"] {
-    background-color: #388E3C;
+    background-color: #0F766E;
+    color: #FFFFFF;
+    border-color: #0F766E;
 }
-QPushButton[cssClass="success"]:hover {
-    background-color: #43A047;
-}
+QPushButton[cssClass="success"]:hover { background-color: #0D6B63; border-color: #0D6B63; color: #FFFFFF; }
 
 QPushButton[cssClass="danger"] {
-    background-color: #C62828;
+    background-color: #B42318;
+    color: #FFFFFF;
+    border-color: #B42318;
 }
-QPushButton[cssClass="danger"]:hover {
-    background-color: #D32F2F;
-}
+QPushButton[cssClass="danger"]:hover { background-color: #912018; border-color: #912018; color: #FFFFFF; }
 
 QPushButton[cssClass="secondary"] {
-    background-color: #546E7A;
+    background-color: #F1F5F9;
+    color: #334155;
+    border-color: #E2E8F0;
+}
+QPushButton[cssClass="secondary"]:hover {
+    background-color: #EAF2FF;
+    border-color: #BFDBFE;
+    color: #1D4ED8;
+}
+
+QPushButton[cssClass="warning"] {
+    background-color: #FFF7ED;
+    color: #9A3412;
+    border-color: #FED7AA;
 }
 
 QPushButton[compact="true"] {
-    min-height: 32px;
-    padding: 6px 10px;
+    min-height: 30px;
+    padding: 5px 10px;
     font-size: 12px;
     font-weight: 600;
 }
 
 QPushButton[compact="true"]:hover {
-    background-color: #E7F0F5;
-    color: #164A6B;
+    background-color: #EAF2FF;
+    color: #1D4ED8;
 }
 
-QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit {
-    border: 1px solid #C9D5DF;
-    border-radius: 4px;
-    padding: 6px 10px;
+QPushButton:disabled {
+    background: #F1F5F9;
+    color: #94A3B8;
+    border-color: #E2E8F0;
+}
+
+QLineEdit, QTextEdit, QPlainTextEdit, QTextBrowser,
+QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit {
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 7px 10px;
     background: #FFFFFF;
-    font-size: 14px;
-    min-height: 32px;
+    color: #172B4D;
+    font-size: 13px;
+    min-height: 34px;
 }
 
-QLineEdit:focus, QComboBox:focus {
-    border: 2px solid #2B6F98;
+QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QTextBrowser:focus,
+QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus {
+    border: 2px solid #60A5FA;
 }
 
 QTableWidget, QTableView, QTreeView {
-    border: 1px solid #E0E0E0;
-    border-radius: 4px;
-    gridline-color: #EEEEEE;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    gridline-color: #EDF2F7;
     font-size: 13px;
-    selection-background-color: #D8EAF0;
-    selection-color: #164A6B;
+    selection-background-color: #DBEAFE;
+    selection-color: #1E40AF;
     alternate-background-color: #F8F9FA;
 }
 
 QHeaderView::section {
-    background-color: #1F5B82;
-    color: white;
-    padding: 9px;
+    background-color: #F1F5F9;
+    color: #475569;
+    padding: 10px;
     border: none;
+    border-bottom: 1px solid #E2E8F0;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 QGroupBox {
     font-size: 14px;
     font-weight: bold;
-    border: 1px solid #D8E1EA;
-    border-radius: 6px;
-    margin-top: 18px;
-    padding: 12px 10px 10px 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    margin-top: 16px;
+    padding: 16px 12px 12px 12px;
     background: #FFFFFF;
 }
 
@@ -164,33 +204,33 @@ QGroupBox::title {
     subcontrol-origin: margin;
     left: 12px;
     padding: 0 5px;
-    color: #1F5B82;
+    color: #1D4ED8;
     font-size: 13px;
     background: #FFFFFF;
 }
 
 QLabel {
     font-size: 14px;
-    color: #333333;
+    color: #334155;
     padding: 0;
     min-height: 0;
 }
 
 #appShell {
-    background: #F5F1E8;
+    background: #F5F7FA;
 }
 
 #contentShell {
-    background: #F5F1E8;
+    background: #F5F7FA;
 }
 
 #contentTopBar {
-    background: #FFFEFA;
-    border-bottom: 1px solid #E8E1D3;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
 }
 
 #currentPageTitle {
-    color: #102A43;
+    color: #0F172A;
     font-size: 17px;
     font-weight: 800;
 }
@@ -201,11 +241,11 @@ QLabel {
 }
 
 #onlineStatus {
-    color: #166534;
-    background: #ECFDF3;
-    border: 1px solid #BBF7D0;
-    border-radius: 12px;
-    padding: 5px 10px;
+    color: #0F766E;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    border-radius: 10px;
+    padding: 6px 10px;
     font-size: 11px;
     font-weight: 700;
 }
@@ -213,40 +253,40 @@ QLabel {
 #contentHelp {
     min-height: 32px;
     padding: 6px 12px;
-    background: #E7F0F5;
-    color: #164A6B;
+    background: #EFF6FF;
+    color: #1E40AF;
     font-size: 12px;
 }
 
 #dashboardHeader {
-    background: #FFFDF8;
-    border: 1px solid #E8E1D3;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
     border-radius: 14px;
 }
 
 #dashboardEyebrow {
-    color: #7B6A50;
+    color: #64748B;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0;
 }
 
 #dashboardHeaderTitle {
-    color: #283444;
+    color: #172B4D;
     font-size: 21px;
     font-weight: 800;
 }
 
 #dashboardHeaderSubtitle {
-    color: #716E68;
+    color: #64748B;
     font-size: 11px;
 }
 
 #dashboardDateChip {
-    color: #64583F;
-    background: #F3EBDD;
-    border: 1px solid #E5D8C3;
-    border-radius: 12px;
+    color: #475569;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
     padding: 5px 10px;
     font-size: 11px;
     font-weight: 700;
@@ -257,14 +297,14 @@ QLabel {
 }
 
 #dashboardWorkflowTitle {
-    color: #625B50;
+    color: #475569;
     font-size: 13px;
     font-weight: 800;
     padding: 1px 2px 2px 2px;
 }
 
 #dashboardWorkflowTileTitle {
-    color: #283444;
+    color: #172B4D;
     font-size: 12px;
     font-weight: 800;
     background: transparent;
@@ -272,16 +312,16 @@ QLabel {
 }
 
 #dashboardWorkflowTileCopy {
-    color: #68645D;
+    color: #64748B;
     font-size: 10px;
     background: transparent;
     border: none;
 }
 
 #dashboardWorkflowOpen {
-    background: rgba(255, 255, 255, 180);
-    color: #50604A;
-    border: 1px solid rgba(103, 116, 89, 60);
+    background: #FFFFFF;
+    color: #334155;
+    border: 1px solid #D4DDE8;
     border-radius: 8px;
     text-align: left;
     padding: 4px 8px;
@@ -290,19 +330,19 @@ QLabel {
 }
 
 #dashboardWorkflowOpen:hover {
-    background: #FFFFFF;
-    color: #40513B;
+    background: #EFF6FF;
+    color: #1D4ED8;
 }
 
 #dashboardProfileProgress {
     border: none;
-    border-radius: 4px;
-    background: #ECE7DD;
+    border-radius: 5px;
+    background: #E9EEF5;
 }
 
 #dashboardProfileProgress::chunk {
-    background: #87976E;
-    border-radius: 4px;
+    background: #0F766E;
+    border-radius: 5px;
 }
 
 #dashboardKpiStrip, #dashboardActionSurface {
@@ -310,19 +350,19 @@ QLabel {
 }
 
 #dashboardSurface {
-    background: #FFFEFB;
-    border: 1px solid #E8E1D3;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
     border-radius: 14px;
 }
 
 #dashboardPane {
-    background: #FFFEFB;
-    border: 1px solid #E8E1D3;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
     border-radius: 14px;
 }
 
 #dashboardSectionTitle {
-    color: #102A43;
+    color: #172B4D;
     font-size: 13px;
     font-weight: 800;
 }
@@ -334,16 +374,16 @@ QLabel {
 
 #pageScroll {
     border: none;
-    background: #F5F1E8;
+    background: #F5F7FA;
 }
 
 #appSidebar {
-    background: #F1EDE3;
-    border-right: 1px solid #E4DCCB;
+    background: #FFFFFF;
+    border-right: 1px solid #E2E8F0;
 }
 
 #navBrand {
-    color: #102A43;
+    color: #172B4D;
     font-size: 18px;
     font-weight: 800;
     padding: 2px 4px;
@@ -356,14 +396,14 @@ QLabel {
 }
 
 #navSection {
-    color: #94A3B8;
+    color: #64748B;
     font-size: 11px;
     font-weight: 700;
     padding: 12px 6px 5px 6px;
 }
 
 #navGroupLabel {
-    color: #948875;
+    color: #64748B;
     font-size: 9px;
     font-weight: 800;
     padding: 9px 8px 2px 8px;
@@ -373,7 +413,7 @@ QLabel {
     background: transparent;
     color: #334155;
     border: none;
-    border-radius: 10px;
+    border-radius: 9px;
     text-align: left;
     padding: 6px 9px;
     min-height: 34px;
@@ -382,31 +422,31 @@ QLabel {
 }
 
 #navButton:hover {
-    background: #E8E0D1;
-    color: #4D5948;
+    background: #F1F5F9;
+    color: #1D4ED8;
 }
 
 #navButton:checked {
-    background: #E9E2D4;
-    color: #40513B;
-    border: 1px solid #B9AC92;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
     font-weight: 800;
 }
 
 #navButton:focus {
-    border: 2px solid #164A6B;
+    border: 2px solid #60A5FA;
 }
 
 #navSearch {
-    border: 1px solid #B8C7D9;
-    background: #F8FAFC;
-    color: #1E293B;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #172B4D;
     font-size: 13px;
 }
 
 #navHelp {
-    background: #E7F0F5;
-    color: #164A6B;
+    background: #EFF6FF;
+    color: #1D4ED8;
     text-align: left;
 }
 
@@ -418,26 +458,26 @@ QLabel {
 }
 
 QStatusBar {
-    background: #102A43;
-    color: white;
-    font-size: 13px;
+    background: #0F172A;
+    color: #F8FAFC;
+    font-size: 12px;
 }
 
 QScrollBar:vertical {
     border: none;
-    background: #F0F0F0;
-    width: 10px;
-    border-radius: 5px;
+    background: transparent;
+    width: 12px;
+    margin: 2px;
 }
 
 QScrollBar::handle:vertical {
-    background: #BDBDBD;
-    border-radius: 5px;
+    background: #CBD5E1;
+    border-radius: 6px;
     min-height: 20px;
 }
 
 QScrollBar::handle:vertical:hover {
-    background: #9E9E9E;
+    background: #94A3B8;
 }
 
 QScrollArea#pageScroll {
@@ -445,17 +485,17 @@ QScrollArea#pageScroll {
 }
 
 QScrollArea#pageScroll > QWidget > QWidget {
-    background: #F5F1E8;
+    background: #F5F7FA;
 }
 
 QTabWidget > QWidget {
-    background: #F5F1E8;
+    background: #F5F7FA;
 }
 
 QFrame#legalSourceStrip, QFrame#legalActionStrip {
     background: #FFFFFF;
-    border: 1px solid #D9E2EC;
-    border-radius: 6px;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
 }
 
 QLabel#legalSectionLabel {
@@ -464,6 +504,27 @@ QLabel#legalSectionLabel {
     font-weight: 700;
 }
 """
+
+
+def _configure_application_theme(app: QApplication) -> None:
+    """Apply the production palette and stylesheet to a Qt application."""
+    app.setStyle("Fusion")
+    palette = QPalette()
+    palette.setColor(QPalette.ColorRole.Window, QColor("#F5F7FA"))
+    palette.setColor(QPalette.ColorRole.WindowText, QColor("#172B4D"))
+    palette.setColor(QPalette.ColorRole.Base, QColor("#FFFFFF"))
+    palette.setColor(QPalette.ColorRole.AlternateBase, QColor("#F1F5F9"))
+    palette.setColor(QPalette.ColorRole.ToolTipBase, QColor("#FFFFFF"))
+    palette.setColor(QPalette.ColorRole.ToolTipText, QColor("#172B4D"))
+    palette.setColor(QPalette.ColorRole.Text, QColor("#172B4D"))
+    palette.setColor(QPalette.ColorRole.Button, QColor("#FFFFFF"))
+    palette.setColor(QPalette.ColorRole.ButtonText, QColor("#334155"))
+    palette.setColor(QPalette.ColorRole.BrightText, QColor("#FFFFFF"))
+    palette.setColor(QPalette.ColorRole.Link, QColor("#2563EB"))
+    palette.setColor(QPalette.ColorRole.Highlight, QColor("#DBEAFE"))
+    palette.setColor(QPalette.ColorRole.HighlightedText, QColor("#1E40AF"))
+    app.setPalette(palette)
+    app.setStyleSheet(STYLESHEET)
 
 
 def _load_application_font() -> str:
@@ -548,21 +609,32 @@ class VnSmeLedgerApp(QMainWindow):
         sidebar_layout.setContentsMargins(12, 16, 12, 12)
         sidebar_layout.setSpacing(4)
 
+        brand_row = QHBoxLayout()
+        brand_row.setContentsMargins(0, 0, 0, 0)
+        brand_row.setSpacing(6)
         brand = QLabel("VN SME Ledger")
         brand.setObjectName("navBrand")
-        sidebar_layout.addWidget(brand)
+        brand_row.addWidget(brand, 1)
+        self.language_button = QPushButton()
+        self.language_button.setObjectName("languageSwitchButton")
+        self.language_button.setProperty("compact", True)
+        self.language_button.setFixedSize(42, 30)
+        self.language_button.clicked.connect(self._toggle_language)
+        brand_row.addWidget(self.language_button, 0, Qt.AlignmentFlag.AlignRight)
+        sidebar_layout.addLayout(brand_row)
+        self._update_language_button()
         version = QLabel(config.APP_VERSION)
         version.setObjectName("navVersion")
         sidebar_layout.addWidget(version)
 
-        section = QLabel("CHỌN CHỨC NĂNG")
+        section = QLabel(tr("nav_section", "CHỌN CHỨC NĂNG"))
         section.setObjectName("navSection")
         sidebar_layout.addWidget(section)
 
         self.nav_search = QLineEdit()
         self.nav_search.setObjectName("navSearch")
-        self.nav_search.setPlaceholderText("Tìm tính năng...")
-        self.nav_search.setToolTip("Gõ tên chức năng, nghiệp vụ hoặc thuật ngữ rồi nhấn Enter để mở")
+        self.nav_search.setPlaceholderText(tr("nav_search_placeholder", "Tìm tính năng..."))
+        self.nav_search.setToolTip(tr("nav_search_tooltip", "Gõ tên chức năng, nghiệp vụ hoặc thuật ngữ rồi nhấn Enter để mở"))
         self.nav_search.textChanged.connect(self._filter_navigation)
         self.nav_search.returnPressed.connect(self._navigate_from_search)
         sidebar_layout.addWidget(self.nav_search)
@@ -572,7 +644,7 @@ class VnSmeLedgerApp(QMainWindow):
         self._nav_layout.setSpacing(3)
         self._nav_layout.setContentsMargins(0, 0, 0, 0)
         self._nav_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
-        self.nav_empty = QLabel("Không tìm thấy chức năng")
+        self.nav_empty = QLabel(tr("nav_empty", "Không tìm thấy chức năng"))
         self.nav_empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.nav_empty.setStyleSheet("color: #64748B; font-size: 12px; padding: 8px;")
         self.nav_empty.setVisible(False)
@@ -585,27 +657,27 @@ class VnSmeLedgerApp(QMainWindow):
         self.nav_scroll.setWidget(nav_container)
         sidebar_layout.addWidget(self.nav_scroll, 1)
 
-        self.nav_playbook = QPushButton("Lộ trình kinh doanh")
+        self.nav_playbook = QPushButton(tr("nav_playbook", "Lộ trình kinh doanh"))
         self.nav_playbook.setObjectName("navPlaybook")
         self.nav_playbook.setProperty("compact", True)
         self.nav_playbook.setMinimumHeight(31)
         self.nav_playbook.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogInfoView))
         self.nav_playbook.setIconSize(QSize(17, 17))
-        self.nav_playbook.setToolTip("Xem các bước vận hành doanh nghiệp tại Việt Nam")
+        self.nav_playbook.setToolTip(tr("nav_playbook_tooltip", "Xem các bước vận hành doanh nghiệp tại Việt Nam"))
         self.nav_playbook.clicked.connect(self._open_business_playbook)
         sidebar_layout.addWidget(self.nav_playbook)
 
-        self.nav_help = QPushButton("Trợ giúp")
+        self.nav_help = QPushButton(tr("nav_help", "Trợ giúp"))
         self.nav_help.setObjectName("navHelp")
         self.nav_help.setProperty("compact", True)
         self.nav_help.setMinimumHeight(31)
         self.nav_help.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogHelpButton))
         self.nav_help.setIconSize(QSize(17, 17))
-        self.nav_help.setToolTip("Mở trợ giúp theo trang đang mở")
+        self.nav_help.setToolTip(tr("nav_help_tooltip", "Mở trợ giúp theo trang đang mở"))
         self.nav_help.clicked.connect(self._open_help)
         sidebar_layout.addWidget(self.nav_help)
 
-        self.nav_policy = QLabel("Offline mặc định · Online khi bật")
+        self.nav_policy = QLabel(tr("offline_status", "Offline mặc định · Online khi bật"))
         self.nav_policy.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.nav_policy.setStyleSheet("color: #64748B; font-size: 11px; padding-top: 5px;")
         sidebar_layout.addWidget(self.nav_policy)
@@ -638,24 +710,24 @@ class VnSmeLedgerApp(QMainWindow):
 
         page_heading = QVBoxLayout()
         page_heading.setSpacing(1)
-        self.current_page_title = QLabel("Trang chủ")
+        self.current_page_title = QLabel(tr("tab_home", "Trang chủ"))
         self.current_page_title.setObjectName("currentPageTitle")
-        self.current_page_context = QLabel("Tổng quan hoạt động và việc cần xử lý")
+        self.current_page_context = QLabel(tr("page_context_home", "Tổng quan hoạt động và việc cần xử lý"))
         self.current_page_context.setObjectName("currentPageContext")
         page_heading.addWidget(self.current_page_title)
         page_heading.addWidget(self.current_page_context)
         top_bar_layout.addLayout(page_heading)
         top_bar_layout.addStretch()
 
-        self.online_status = QLabel("Offline mặc định · Online khi bật")
+        self.online_status = QLabel(tr("offline_status", "Offline mặc định · Online khi bật"))
         self.online_status.setObjectName("onlineStatus")
         self.online_status.setToolTip(
-            "Dữ liệu chỉ gọi mạng khi người dùng bật đúng tính năng trong Cài đặt."
+            tr("offline_tooltip", "Dữ liệu chỉ gọi mạng khi người dùng bật đúng tính năng trong Cài đặt.")
         )
         top_bar_layout.addWidget(self.online_status)
-        content_help = QPushButton("Trợ giúp")
+        content_help = QPushButton(tr("nav_help", "Trợ giúp"))
         content_help.setObjectName("contentHelp")
-        content_help.setToolTip("Mở hướng dẫn cụ thể cho trang đang mở")
+        content_help.setToolTip(tr("content_help_tooltip", "Mở hướng dẫn cụ thể cho trang đang mở"))
         content_help.clicked.connect(self._open_help)
         top_bar_layout.addWidget(content_help)
 
@@ -679,6 +751,8 @@ class VnSmeLedgerApp(QMainWindow):
         self._setup_navigation_autocomplete()
         self._normalize_legacy_styles()
         self.tabs.currentChanged.connect(self._sync_page_header)
+        self._sync_page_header(self.tabs.currentIndex())
+        self._translate_widget_tree(self)
         self._sync_page_header(self.tabs.currentIndex())
 
     def _set_icon(self):
@@ -717,19 +791,12 @@ class VnSmeLedgerApp(QMainWindow):
         self.tab_indices[key] = index
         self._tab_pages[key] = page
 
-        compact_labels = {
-            "home": "Trang chủ",
-            "documents": "Chứng từ",
-            "directories": "Danh mục",
-            "invoices": "Hóa đơn",
-            "ledger": "Sổ cái",
-            "ar_ap": "Công nợ",
-            "reports": "Báo cáo",
-            "analytics": "Phân tích",
-            "hr": "Nhân sự",
-            "tools": "Công cụ",
-            "settings": "Cài đặt",
-        }
+        compact_labels = {name: tr("tab_" + name, fallback) for name, fallback in {
+            "home": "Trang chủ", "documents": "Chứng từ", "directories": "Danh mục",
+            "invoices": "Hóa đơn", "ledger": "Sổ cái", "ar_ap": "Công nợ",
+            "reports": "Báo cáo", "analytics": "Phân tích", "hr": "Nhân sự",
+            "tools": "Công cụ", "settings": "Cài đặt",
+        }.items()}
         nav_button = QPushButton(compact_labels.get(key, label))
         nav_button.setObjectName("navButton")
         nav_button.setCheckable(True)
@@ -788,6 +855,8 @@ class VnSmeLedgerApp(QMainWindow):
         if previous is not None:
             previous.deleteLater()
         self._normalize_legacy_styles(widget)
+        self._translate_widget_tree(widget)
+        QTimer.singleShot(0, lambda page_widget=widget: self._translate_widget_tree(page_widget))
 
     def _init_tabs(self):
         """Build the dashboard shell and register other pages for lazy loading."""
@@ -869,20 +938,8 @@ class VnSmeLedgerApp(QMainWindow):
             (name for name, page_index in self.tab_indices.items() if page_index == index),
             "home",
         )
-        metadata = {
-            "home": ("Trang chủ", "Tổng quan hoạt động và việc cần xử lý"),
-            "documents": ("Chứng từ", "Ghi nhận thu, chi, mua, bán và nhập xuất"),
-            "directories": ("Danh mục", "Dữ liệu dùng chung cho toàn bộ nghiệp vụ"),
-            "invoices": ("Hóa đơn", "Lập hóa đơn từ khách hàng và hàng hóa đã có"),
-            "ledger": ("Sổ cái", "Đối chiếu phát sinh, số dư và bút toán"),
-            "ar_ap": ("Công nợ", "Theo dõi phải thu, phải trả và hạn thanh toán"),
-            "reports": ("Báo cáo", "Tổng hợp số liệu theo kỳ và mục đích sử dụng"),
-            "analytics": ("Phân tích", "Nhìn xu hướng doanh thu, chi phí và lợi nhuận"),
-            "hr": ("Nhân sự", "Hồ sơ, chấm công, tăng ca, lương và TNCN"),
-            "tools": ("Công cụ", "Thuế, VSIC, văn bản mẫu và kết nối tùy chọn"),
-            "settings": ("Cài đặt", "Thông tin doanh nghiệp, thuế và quyền online"),
-        }
-        title, context = metadata.get(key, metadata["home"])
+        title = tr("tab_" + key, "Trang chủ")
+        context = tr("page_context_" + key, "Tổng quan hoạt động và việc cần xử lý")
         self.current_page_title.setText(title)
         self.current_page_context.setText(context)
         # The dashboard has its own large greeting/status banner. Hiding this
@@ -892,28 +949,224 @@ class VnSmeLedgerApp(QMainWindow):
         for button_key, button in self._nav_buttons.items():
             button.setChecked(button_key == key)
 
-    def _normalize_legacy_styles(self, root=None):
-        """Bring older tab-local QSS colors into the current 2026 palette."""
-        color_map = {
-            "#1565C0": "#1F5B82",
-            "#0D47A1": "#164A6B",
-            "#1976D2": "#2B6F98",
-            "#BBDEFB": "#D8EAF0",
-            "#E8F1FB": "#E7F0F5",
-        }
-        widgets = (
-            [root, *root.findChildren(QWidget)]
-            if root is not None
-            else self.findChildren(QWidget)
+    def _update_language_button(self):
+        """Show the language the user can switch to from the main window."""
+        current = self.settings.get("language", "vi")
+        target = "en" if current == "vi" else "vi"
+        self.language_button.setText(target.upper())
+        self.language_button.setToolTip(tr(
+            "language_switch_tooltip",
+            "Switch interface language instantly" if target == "en" else "Đổi ngôn ngữ giao diện ngay lập tức",
+        ))
+        self.language_button.setAccessibleName(self.language_button.toolTip())
+
+    def _toggle_language(self):
+        """Switch English/Vietnamese in place and retain unsaved page state."""
+        target = "en" if self.settings.get("language", "vi") == "vi" else "vi"
+        self._set_language(target)
+
+    def _set_language(self, target: str):
+        """Apply a requested language immediately across the current window."""
+        target = "en" if target == "en" else "vi"
+        if self.settings.get("language", "vi") == target:
+            self._update_language_button()
+            return
+        locale = "en_US" if target == "en" else "vi_VN"
+        set_locale(locale)
+        self.settings["language"] = target
+        config.save_settings(self.settings)
+        self.setWindowTitle(tr("app_title", f"{config.APP_DISPLAY_NAME} — SME accounting"))
+        self._translate_widget_tree(self)
+        self._update_language_button()
+        home_tab = getattr(self, "home_tab", None)
+        if home_tab is not None and hasattr(home_tab, "refresh"):
+            home_tab.refresh()
+            self._translate_widget_tree(home_tab)
+            self._normalize_legacy_styles(home_tab)
+        self.status.showMessage(tr("support_footer", "VN SME Ledger 2026"), 0)
+        if hasattr(self, "_sync_page_header"):
+            self._sync_page_header(self.tabs.currentIndex())
+        settings_tab = getattr(self, "settings_tab", None)
+        language_combo = getattr(settings_tab, "cmb_lang", None)
+        if language_combo is not None:
+            index = language_combo.findText(target)
+            if index >= 0:
+                language_combo.setCurrentIndex(index)
+        self._refresh_navigation_text()
+
+    def _refresh_navigation_text(self):
+        for key, button in self._nav_buttons.items():
+            label = tr("tab_" + key, button.text())
+            button.setText(label)
+            button.setToolTip(label)
+            self._nav_labels[key] = self._fold_search(label)
+        self.nav_search.setPlaceholderText(tr("nav_search_placeholder", self.nav_search.placeholderText()))
+        self.nav_search.setToolTip(tr("nav_search_tooltip", self.nav_search.toolTip()))
+        self.nav_empty.setText(tr("nav_empty", self.nav_empty.text()))
+        self.nav_playbook.setText(tr("nav_playbook", self.nav_playbook.text()))
+        self.nav_playbook.setToolTip(tr("nav_playbook_tooltip", self.nav_playbook.toolTip()))
+        self.nav_help.setText(tr("nav_help", self.nav_help.text()))
+        self.nav_help.setToolTip(tr("nav_help_tooltip", self.nav_help.toolTip()))
+        self.nav_policy.setText(tr("offline_status", self.nav_policy.text()))
+        self._setup_navigation_autocomplete()
+
+    def _translate_widget_tree(self, root):
+        """Retranslate visible chrome without rebuilding or editing user data."""
+        from PyQt6 import sip
+        from PyQt6.QtWidgets import (
+            QAbstractButton, QGroupBox, QLabel, QLineEdit,
+            QPlainTextEdit, QTabWidget, QTableWidget, QTextEdit, QTreeWidget,
+            QWidget,
         )
-        for widget in widgets:
-            style = widget.styleSheet()
-            if not style:
+        from PyQt6.QtGui import QAction
+
+        if sip.isdeleted(root):
+            return
+        stack = [root]
+        widgets = []
+        while stack:
+            widget = stack.pop()
+            if sip.isdeleted(widget):
                 continue
-            normalized = style
-            for old_color, new_color in color_map.items():
-                normalized = normalized.replace(old_color, new_color)
-            if normalized != style:
+            widgets.append(widget)
+            for child in widget.children():
+                if isinstance(child, QWidget) and not sip.isdeleted(child):
+                    name = child.objectName()
+                    if name.startswith("qt_"):
+                        # QScrollArea and QTabWidget keep real page content
+                        # below private viewport/stack widgets. Skip the
+                        # wrapper itself, but continue through it.
+                        for nested in child.children():
+                            if isinstance(nested, QWidget) and not sip.isdeleted(nested):
+                                stack.append(nested)
+                    else:
+                        stack.append(child)
+
+        for widget in widgets:
+            if sip.isdeleted(widget):
+                continue
+            try:
+                title = widget.windowTitle()
+                if title:
+                    widget.setWindowTitle(utils_mod.translate_text(title))
+            except (AttributeError, RuntimeError):
+                pass
+            try:
+                tip = widget.toolTip()
+                if tip:
+                    widget.setToolTip(utils_mod.translate_text(tip))
+            except (AttributeError, RuntimeError):
+                pass
+            if isinstance(widget, QLabel):
+                text = widget.text()
+                if text:
+                    widget.setText(utils_mod.translate_text(text))
+            elif isinstance(widget, QAbstractButton):
+                widget.setText(utils_mod.translate_text(widget.text()))
+            elif isinstance(widget, QGroupBox):
+                widget.setTitle(utils_mod.translate_text(widget.title()))
+            elif isinstance(widget, QLineEdit):
+                widget.setPlaceholderText(utils_mod.translate_text(widget.placeholderText()))
+            elif isinstance(widget, (QTextEdit, QPlainTextEdit)):
+                widget.setPlaceholderText(utils_mod.translate_text(widget.placeholderText()))
+            elif isinstance(widget, QTabWidget):
+                for index in range(widget.count()):
+                    widget.setTabText(index, utils_mod.translate_text(widget.tabText(index)))
+                    widget.setTabToolTip(index, utils_mod.translate_text(widget.tabToolTip(index)))
+            elif isinstance(widget, QTableWidget):
+                for index in range(widget.columnCount()):
+                    item = widget.horizontalHeaderItem(index)
+                    if item is not None:
+                        item.setText(utils_mod.translate_text(item.text()))
+                for index in range(widget.rowCount()):
+                    item = widget.verticalHeaderItem(index)
+                    if item is not None:
+                        item.setText(utils_mod.translate_text(item.text()))
+            elif isinstance(widget, QTreeWidget):
+                header = widget.headerItem()
+                if header is not None:
+                    widget.setHeaderLabels([
+                        utils_mod.translate_text(header.text(index))
+                        for index in range(widget.columnCount())
+                    ])
+                stack_items = [widget.topLevelItem(index) for index in range(widget.topLevelItemCount())]
+                while stack_items:
+                    item = stack_items.pop()
+                    if item is None:
+                        continue
+                    for column in range(widget.columnCount()):
+                        item.setText(column, utils_mod.translate_text(item.text(column)))
+                    stack_items.extend(
+                        item.child(index) for index in range(item.childCount())
+                    )
+            for action in widget.actions():
+                if isinstance(action, QAction):
+                    action.setText(utils_mod.translate_text(action.text()))
+                    action.setToolTip(utils_mod.translate_text(action.toolTip()))
+
+    def _normalize_legacy_styles(self, root=None):
+        """Bring older tab-local colors into the shared semantic palette."""
+        from PyQt6 import sip
+        from PyQt6.QtWidgets import QHeaderView, QListView, QScrollBar
+
+        color_map = {
+            "#1565C0": "#2563EB",
+            "#0D47A1": "#1D4ED8",
+            "#1976D2": "#3B82F6",
+            "#BBDEFB": "#DBEAFE",
+            "#E8F1FB": "#EFF6FF",
+            "#F5F1E8": "#F5F7FA",
+            "#FFFEFA": "#FFFFFF",
+            "#FFFEFB": "#FFFFFF",
+            "#FFFDF8": "#FFFFFF",
+            "#E8E1D3": "#E2E8F0",
+            "#E4DCCB": "#E2E8F0",
+            "#E8E0D1": "#F1F5F9",
+            "#E9E2D4": "#EFF6FF",
+            "#F3EBDD": "#F1F5F9",
+            "#546E7A": "#475569",
+            "#388E3C": "#0F766E",
+            "#D84315": "#B45309",
+        }
+        internal_names = {
+            "qt_scrollarea_viewport",
+            "qt_scrollarea_hcontainer",
+            "qt_scrollarea_vcontainer",
+            "qt_tableview_cornerbutton",
+            "qt_spinbox_lineedit",
+        }
+        target_root = root if root is not None else self
+        if sip.isdeleted(target_root):
+            return
+
+        # Walk children manually, skipping private Qt internal sub-widgets
+        # (e.g. QScrollBar/QListView inside QComboBox popups) whose C++
+        # lifecycle can trigger access violations during styleSheet() reads.
+        pending_updates = []
+        stack = [target_root]
+        while stack:
+            widget = stack.pop()
+            if sip.isdeleted(widget):
+                continue
+            obj_name = widget.objectName()
+            if obj_name in internal_names or isinstance(widget, (QScrollBar, QHeaderView, QListView)):
+                for child in widget.children():
+                    if isinstance(child, QWidget) and not sip.isdeleted(child):
+                        stack.append(child)
+                continue
+            style = widget.styleSheet()
+            if style:
+                normalized = style
+                for old_color, new_color in color_map.items():
+                    normalized = normalized.replace(old_color, new_color)
+                if normalized != style:
+                    pending_updates.append((widget, normalized))
+            for child in widget.children():
+                if isinstance(child, QWidget) and not sip.isdeleted(child):
+                    stack.append(child)
+
+        for widget, normalized in pending_updates:
+            if not sip.isdeleted(widget):
                 widget.setStyleSheet(normalized)
 
     def _filter_navigation(self, query: str):
@@ -944,6 +1197,7 @@ class VnSmeLedgerApp(QMainWindow):
             ("Cài đặt", "settings"), ("Lộ trình kinh doanh", "playbook"),
             ("Business playbook", "playbook"),
         ]
+        routes = [(utils_mod.translate_text(label), route) for label, route in routes]
         self._search_routes = routes
         completer = install_line_edit_completer(self.nav_search, [label for label, _route in routes])
         completer.activated.connect(lambda _text: self._navigate_from_search())
@@ -1201,8 +1455,19 @@ class VnSmeLedgerApp(QMainWindow):
             self.hr_tab.refresh()
         if hasattr(self, 'tools_tab') and hasattr(self.tools_tab, 'refresh'):
             self.tools_tab.refresh()
+        self._translate_widget_tree(self)
 
     def closeEvent(self, event):
+        animation = getattr(self, "_page_animation", None)
+        if animation is not None:
+            try:
+                animation.stop()
+            except Exception:
+                pass
+            self._page_animation = None
+        home_tab = getattr(self, "home_tab", None)
+        if home_tab is not None:
+            home_tab._is_closing = True
         conn = getattr(self, "db_conn", None)
         if conn is not None:
             try:
@@ -1219,26 +1484,7 @@ def main():
     icon_path = utils_mod.get_resource_path("logo.ico")
     if os.path.exists(icon_path):
         app.setWindowIcon(QIcon(icon_path))
-    app.setStyle("Fusion")
-    
-    # Force clean, consistent bright/light theme palette (ignores OS dark mode)
-    palette = QPalette()
-    palette.setColor(QPalette.ColorRole.Window, QColor("#F8FAFC"))
-    palette.setColor(QPalette.ColorRole.WindowText, QColor("#1E293B"))
-    palette.setColor(QPalette.ColorRole.Base, QColor("#FFFFFF"))
-    palette.setColor(QPalette.ColorRole.AlternateBase, QColor("#F1F5F9"))
-    palette.setColor(QPalette.ColorRole.ToolTipBase, QColor("#FFFFFF"))
-    palette.setColor(QPalette.ColorRole.ToolTipText, QColor("#1E293B"))
-    palette.setColor(QPalette.ColorRole.Text, QColor("#1E293B"))
-    palette.setColor(QPalette.ColorRole.Button, QColor("#F1F5F9"))
-    palette.setColor(QPalette.ColorRole.ButtonText, QColor("#1E293B"))
-    palette.setColor(QPalette.ColorRole.BrightText, QColor("#FFFFFF"))
-    palette.setColor(QPalette.ColorRole.Link, QColor("#2563EB"))
-    palette.setColor(QPalette.ColorRole.Highlight, QColor("#DBEAFE"))
-    palette.setColor(QPalette.ColorRole.HighlightedText, QColor("#1E40AF"))
-    app.setPalette(palette)
-    
-    app.setStyleSheet(STYLESHEET)
+    _configure_application_theme(app)
 
     _load_application_font()
 

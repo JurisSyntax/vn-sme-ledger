@@ -4,13 +4,30 @@ data/backups/
 data/logs/
 data/settings.json
 data/ai_profiles.json
+data/ai_skills.json
 data/market_cache.json
+data/models/image_annotation/*.onnx
+data/annotation_projects/
 invoices/*.pdf
 contracts/*.docx
 backups/
 
+# Local accounting state, database sidecars, logs, and machine credentials
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.keystore
+/logs/
+
 # Credentials
 creds.json
+.env
 
 # Python
 __pycache__/
@@ -41,5 +58,22 @@ lbl_output.txt
 /temp/
 /qa_docx/
 /db/vsic_2026.csv
+/db/legal_update_status.json
 /logs/demo_*.log
 /.pytest_cache/
+/android/.gradle/
+/android/local.properties
+/android/**/build/
+/android/**/captures/
+/android/.idea/
+/android/**/release-keystore.*
+/android/**/signing.properties
+
+# Exact duplicate folders created during local experiments
+/ai - Copy/
+/android - Copy/
+/assets - Copy/
+/backups - Copy/
+/build - Copy/
+/__pycache__ - Copy/
+/assets/readme/demo_scene_temp.png

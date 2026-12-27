@@ -841,10 +841,10 @@ class App(tk.Tk):
             reminders.append(f"• Cảnh báo: Có {low_stock_count} mặt hàng sắp hết kho. Kiểm tra Danh mục > Kho hàng!")
 
         try:
-            forecast = build_cash_forecast(self.db, horizon_days=14)
+            forecast = build_cash_forecast(self.db, horizon_days=91)
             forecast_summary = forecast["summary"]
             forecast_text = (
-                f"• Dòng tiền dự kiến 14 ngày: cuối kỳ {self._fmt(forecast_summary['ending_cash'])}; "
+                f"• Dòng tiền dự kiến 13 tuần: cuối kỳ {self._fmt(forecast_summary['ending_cash'])}; "
                 f"thu {self._fmt(forecast_summary['scheduled_inflow'])}, "
                 f"chi {self._fmt(forecast_summary['scheduled_outflow'])}."
             )
@@ -1034,7 +1034,7 @@ class App(tk.Tk):
         self.btn_post = tk.Button(act, text=self.lbl["post_btn"], command=self._post_voucher, bg="#388E3C", fg="white", width=22)
         self.btn_post.pack(side="left")
         tk.Button(act, text="Làm mới bảng kê", command=self._clear_voucher).pack(side="left", padx=8)
-        tk.Button(act, text="Xóa Chứng từ", command=self._delete_entry, bg="#C62828", fg="white").pack(side="right")
+        tk.Label(act, text="Sổ cái append-only: dùng bút toán đảo để sửa sai", fg="#475569").pack(side="right", padx=8)
         
         # ── LEDGER FILTERS ────────────────────────────────────
         flt = ttk.Frame(tab); flt.pack(fill="x", padx=6, pady=2)
@@ -1115,30 +1115,18 @@ class App(tk.Tk):
     def _edit_entry_trigger(self, event=None):
         sel = self.tree_ledger.selection()
         if not sel: return
-        entry_id = self.tree_ledger.item(sel[0])['values'][0]
-        details = db.get_entry_details(self.db, entry_id)
-        if not details: return
-        self._clear_voucher()
-        self.editing_entry_id = entry_id
-        self.btn_post.config(text=f"{self.lbl['update_btn']} #{entry_id}", bg="#1565C0")
-        date, ref, note, type_ = details
-        self.ent_date.delete(0,"end"); self.ent_date.insert(0, date)
-        self.ent_ref.insert(0, ref); self.ent_note.insert(0, note)
-        for a,d,c in db.get_entry_lines(self.db, entry_id):
-            self.tree_vlines.insert("","end", values=(a,d,c))
+        messagebox.showinfo(
+            "Sổ cái append-only",
+            "Bút toán đã ghi sổ được giữ nguyên. Hãy tạo bút toán đảo, sau đó "
+            "ghi một bút toán mới với nội dung đúng.",
+        )
 
     def _delete_entry(self):
         sel = self.tree_ledger.selection()
-        if not sel: return
-        eid = self.tree_ledger.item(sel[0])['values'][0]
-        if messagebox.askyesno("Confirm", f"Xóa chứng từ #{eid}?"):
-            try:
-                db.delete_entry(self.db, eid)
-                utils.log_activity(f"Xóa chứng từ: #{eid}")
-                if self.editing_entry_id == eid: self._clear_voucher()
-                self._refresh_all()
-            except Exception as exc:
-                messagebox.showerror("Không thể xóa chứng từ", str(exc))
+        messagebox.showinfo(
+            "Sổ cái append-only",
+            "Bút toán đã ghi sổ không thể xóa. Hãy tạo bút toán đảo để bảo toàn dấu vết kiểm toán.",
+        )
 
     def _refresh_ledger(self):
         for i in self.tree_ledger.get_children(): self.tree_ledger.delete(i)
@@ -1614,6 +1602,8 @@ class App(tk.Tk):
         self._lbl_client_info = tk.Label(cf, text="", fg="#1565C0", font=("Arial",9))
         self._lbl_client_info.pack(side="left", padx=10)
         tk.Button(cf, text="🔄 Tải DS khách", command=self._load_inv_clients, width=14).pack(side="right", padx=6)
+        self._invoice_quote_hint = tk.Label(tab, text="", anchor="w", fg="#155E75", font=("Arial", 9, "bold"))
+        self._invoice_quote_hint.pack(fill="x", padx=10)
 
         # Invoice type + number
         hf = ttk.LabelFrame(tab, text="2. Thông tin hóa đơn")
@@ -1639,6 +1629,8 @@ class App(tk.Tk):
         vat_val = float(self.settings.get("vat_rate", 0.08))
         self.ent_inv_vat.insert(0, str(int(vat_val * 100)))
         self.ent_inv_vat.grid(row=0, column=7, padx=4)
+        self._invoice_source_quote_id = None
+        self._invoice_source_quote_client_id = None
 
         # Items table
         lf = ttk.LabelFrame(tab, text="3. Danh sách hàng hóa / dịch vụ" if self.settings.get("language","vi") == "vi" else "3. Items List")
@@ -1667,11 +1659,13 @@ class App(tk.Tk):
         tk.Button(inp2, text="+ Thêm dòng", command=self._inv_add_item, bg="#388E3C", fg="white").pack(side="left", padx=6)
         tk.Button(inp2, text="Xóa dòng", command=self._inv_del_item, bg="#C62828", fg="white").pack(side="left")
 
-        self.tree_inv_items = ttk.Treeview(lf, columns=("name","unit","qty","price","total"),
+        self.tree_inv_items = ttk.Treeview(lf, columns=("name","unit","qty","price","total","item_id"),
                                             show="headings", height=8)
         for c,t,w in [("name","Tên SP/DV",220),("unit","ĐVT",60),("qty","SL",70),
                       ("price","Đơn giá",110),("total","Thành tiền",110)]:
             self.tree_inv_items.heading(c,text=t); self.tree_inv_items.column(c,width=w)
+        self.tree_inv_items.heading("item_id", text="")
+        self.tree_inv_items.column("item_id", width=0, stretch=False)
         self.tree_inv_items.pack(fill="both", expand=True, padx=4)
 
         # Generate button
@@ -1704,6 +1698,10 @@ class App(tk.Tk):
         else:
             self._current_inv_client_id = None
             self._lbl_client_info.config(text="")
+        if self._invoice_source_quote_id and self._current_inv_client_id != self._invoice_source_quote_client_id:
+            self._invoice_source_quote_id = None
+            self._invoice_source_quote_client_id = None
+            self._invoice_quote_hint.config(text="")
 
     def _auto_inv_number(self, *_):
         inv_type = self.inv_type_var.get()
@@ -1719,8 +1717,14 @@ class App(tk.Tk):
             qty   = float(self.ent_item_qty.get())
             price = float(self.ent_item_price.get().replace(",",""))
             total = qty * price
+            item_id = None
+            inventory = db.get_inventory(self.db)
+            if not inventory.empty:
+                matches = inventory[inventory["name"].astype(str) == name]
+                if len(matches) == 1:
+                    item_id = int(matches.iloc[0]["id"])
             self.tree_inv_items.insert("","end", values=(name, unit, f"{qty:,.2f}",
-                                                          f"{price:,.0f}", f"{total:,.0f}"))
+                                                          f"{price:,.0f}", f"{total:,.0f}", item_id or ""))
             self.ent_item_name.delete(0,"end"); self.ent_item_unit.delete(0,"end")
             self.ent_item_qty.delete(0,"end");  self.ent_item_price.delete(0,"end")
             self._update_inv_total()
@@ -1769,13 +1773,16 @@ class App(tk.Tk):
         rows = self.tree_inv_items.get_children()
         if not rows: messagebox.showwarning("Cảnh báo","Chưa có mặt hàng nào!"); return
 
-        cli = db.get_client_by_name(self.db, self.cmb_inv_client.get())
+        cli = db.get_client_by_id(self.db, self._current_inv_client_id) if self._current_inv_client_id else None
         items = []
         for r in rows:
             v = self.tree_inv_items.item(r)['values']
-            items.append({"name":v[0],"unit":v[1],
-                          "qty":float(str(v[2]).replace(",","")),
-                          "price":float(str(v[3]).replace(",",""))})
+            item = {"name":v[0],"unit":v[1],
+                    "qty":float(str(v[2]).replace(",","")),
+                    "price":float(str(v[3]).replace(",",""))}
+            if len(v) > 5 and v[5]:
+                item["item_id"] = int(v[5])
+            items.append(item)
 
         s = self.settings
         inv_num = self.ent_inv_num.get()
@@ -1826,9 +1833,14 @@ class App(tk.Tk):
                 company_name=s.get("company_name", ""),
                 seller_full_name=s.get("company_legal_rep", "") or s.get("company_name", ""),
                 auto_post=True,
+                source_document_id=self._invoice_source_quote_id,
+                linked_by=s.get("company_legal_rep", "") or s.get("company_name", "") or "Người dùng cục bộ",
             )
             messagebox.showinfo("Thành công", f"Đã xuất hóa đơn:\n{path}\nChứng từ kế toán đã được ghi sổ.")
             self._inv_clear_items(); self._auto_inv_number()
+            self._invoice_source_quote_id = None
+            self._invoice_source_quote_client_id = None
+            self._invoice_quote_hint.config(text="")
             self._refresh_all()
             os.startfile(path)
         except Exception as e: messagebox.showerror("Lỗi xuất HĐ", str(e))
@@ -1861,7 +1873,7 @@ class App(tk.Tk):
         
         # Action Buttons
         ab = ttk.Frame(tab); ab.pack(fill="x", padx=6, pady=2)
-        tk.Button(ab, text="🗑 XÓA HÓA ĐƠN ĐÃ CHỌN", command=self._delete_invoice_hist, 
+        tk.Button(ab, text="🗑 XÓA HÓA ĐƠN NHÁP", command=self._delete_invoice_hist,
                   bg="#D32F2F", fg="white", font=("Segoe UI", 9, "bold"), padx=10).pack(side="right", padx=10)
 
         # Summary bar
@@ -2007,6 +2019,7 @@ class App(tk.Tk):
         self.stable_order_invoice = ttk.Combobox(action_bar, textvariable=self.stable_order_invoice_var, state="readonly", width=38)
         self.stable_order_invoice.pack(side="left", fill="x", expand=True, padx=3)
         tk.Button(action_bar, text="Liên kết hóa đơn", command=self._stable_order_link_invoice).pack(side="left", padx=3)
+        tk.Button(action_bar, text="Tạo hóa đơn từ báo giá", command=self._stable_order_make_invoice, bg="#388E3C", fg="white").pack(side="left", padx=3)
 
         self.tree_stable_orders = ttk.Treeview(
             tab,
@@ -2380,6 +2393,41 @@ class App(tk.Tk):
         except Exception as exc:
             messagebox.showwarning("Không thể liên kết", str(exc))
 
+    def _stable_order_make_invoice(self):
+        document_id = self._stable_order_selected_id()
+        if document_id is None:
+            return messagebox.showinfo("Tạo hóa đơn từ báo giá", "Chọn một báo giá đã xác nhận.")
+        try:
+            quote = order_flow.prepare_invoice_from_quote(self.db, document_id)
+            client = db.get_client_by_id(self.db, quote["client_id"])
+            if not client:
+                raise ValueError("Không tìm thấy khách hàng của báo giá.")
+            self.cmb_inv_client.set(client.get("name", ""))
+            self._on_inv_client_select()
+            # Keep the source ID authoritative even when two customers share a name.
+            self._current_inv_client_id = quote["client_id"]
+            self._lbl_client_info.config(text=f"MST: {client.get('tax_code','')}  |  ĐC: {client.get('address','')}")
+            self.ent_inv_date.delete(0, "end")
+            self.ent_inv_date.insert(0, quote["document_date"][:10])
+            self._auto_inv_number()
+            self._inv_clear_items()
+            for item in quote["items"]:
+                self.tree_inv_items.insert("", "end", values=(
+                    item["name"], item["unit"], f"{item['qty']:,.2f}",
+                    f"{item['price']:,.0f}", f"{item['qty'] * item['price']:,.0f}", item["item_id"],
+                ))
+            self._invoice_source_quote_id = quote["source_document_id"]
+            self._invoice_source_quote_client_id = quote["client_id"]
+            self._invoice_quote_hint.config(
+                text=(f"Nguồn: báo giá {quote['document_no']} · tiền tệ sổ {self.settings.get('currency','VND')}. "
+                      "Kiểm tra thuế suất, loại hóa đơn và thông tin người mua trước khi xuất.")
+            )
+            self._update_inv_total()
+            self.nb.select(self.nb.tabs_dict.get(self.lbl.get("tab_invoices", "Hóa đơn"), ""))
+            messagebox.showinfo("Đã nạp báo giá", "Đã nạp khách hàng và dòng hàng vào hóa đơn nháp. Hãy kiểm tra thuế và thông tin trước khi xuất.")
+        except Exception as exc:
+            messagebox.showwarning("Không thể nạp báo giá", str(exc))
+
     def _refresh_inv_history(self):
         if not hasattr(self, 'tree_inv_hist'): return
         for i in self.tree_inv_hist.get_children(): self.tree_inv_hist.delete(i)
@@ -2429,7 +2477,10 @@ class App(tk.Tk):
         vals = self.tree_inv_hist.item(sel[0])['values']
         inv_num = vals[0]
         
-        if messagebox.askyesno("Xác nhận", f"Bạn có chắc muốn xóa hóa đơn {inv_num}?\nToàn bộ định khoản kế toán liên quan cũng sẽ bị xóa!"):
+        if messagebox.askyesno(
+            "Xác nhận",
+            f"Xóa hóa đơn nháp {inv_num}? Hóa đơn đã ghi sổ sẽ được giữ nguyên để bảo toàn lịch sử.",
+        ):
             try:
                 db.delete_invoice(self.db, inv_num)
                 messagebox.showinfo("Thành công", f"Đã xóa hóa đơn {inv_num}")
@@ -2980,6 +3031,11 @@ class App(tk.Tk):
             e.insert(0, str(val))
             e.grid(row=row_i, column=1, padx=6, pady=3, sticky="w")
             self._setting_entries[key] = e
+        tk.Label(
+            fin,
+            text="Tiền tệ kế toán áp dụng cho một pháp nhân; không tự quy đổi hoặc hợp nhất nhiều pháp nhân.",
+            fg="#546E7A", wraplength=760, justify="left",
+        ).grid(row=len(fin_fields), column=0, columnspan=3, padx=8, pady=(2, 6), sticky="w")
 
         # ── Language ──────────────────────────────────────────
         lng = section("🌐 Ngôn ngữ (Language)")
@@ -3268,6 +3324,27 @@ class App(tk.Tk):
         self.btn_demo_exit.place(relx=0.5, y=30, anchor="n")
 
     def _save_settings(self):
+        next_currency = self._setting_entries["currency"].get().strip() or "VND"
+        try:
+            next_decimals = int(self._setting_entries["currency_decimals"].get().strip() or "0")
+            if not 0 <= next_decimals <= 4:
+                raise ValueError
+        except ValueError:
+            messagebox.showwarning("Cài đặt tiền tệ", "Số chữ số lẻ phải là số nguyên từ 0 đến 4.")
+            return
+        try:
+            old_decimals = int(self.settings.get("currency_decimals", 0))
+        except (TypeError, ValueError):
+            old_decimals = 0
+        if (
+            (next_currency != str(self.settings.get("currency", "VND")) or next_decimals != old_decimals)
+            and db.has_currency_dependent_records(self.db)
+        ):
+            messagebox.showwarning(
+                "Không thể đổi tiền tệ kế toán",
+                "Sổ này đã có dữ liệu. Hãy tạo sổ riêng cho pháp nhân hoặc tiền tệ kế toán khác để tránh gắn nhãn sai cho số liệu cũ.",
+            )
+            return
         for key, entry in self._setting_entries.items():
             val = entry.get().strip()
             if key == "vat_rate":

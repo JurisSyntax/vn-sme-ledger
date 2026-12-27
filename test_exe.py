@@ -115,31 +115,22 @@ def _stop_process_tree(process):
 
 
 if pytest is not None:
-    @pytest.mark.parametrize("exe_name", [
-        "VN_SME_Ledger_Stable.exe",
-        "VN_SME_Ledger_PyQt6.exe",
-    ])
+    @pytest.mark.parametrize("exe_name", ["VN_SME_Ledger_PyQt6.exe"])
     def test_executable_smoke(exe_name):
         if os.environ.get("RUN_EXE_TESTS") != "1":
             pytest.skip("Set RUN_EXE_TESTS=1 to run isolated desktop EXE smoke tests.")
         exe = Path(__file__).resolve().parent / "dist" / exe_name
         if not exe.is_file():
             pytest.skip(f"Executable not built: {exe}")
-        assert launch_executable(
-            exe,
-            require_qt_ready=exe_name == "VN_SME_Ledger_PyQt6.exe",
-        )
+        assert launch_executable(exe, require_qt_ready=True)
 
 
 if __name__ == "__main__":
     workspace = Path(__file__).resolve().parent
-    results = [
-        launch_executable(workspace / "dist" / "VN_SME_Ledger_Stable.exe"),
-        launch_executable(
-            workspace / "dist" / "VN_SME_Ledger_PyQt6.exe",
-            require_qt_ready=True,
-        ),
-    ]
+    results = [launch_executable(
+        workspace / "dist" / "VN_SME_Ledger_PyQt6.exe",
+        require_qt_ready=True,
+    )]
     if all(results):
         print("ALL TESTS PASSED.")
         raise SystemExit(0)
